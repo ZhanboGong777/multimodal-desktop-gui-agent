@@ -583,6 +583,14 @@ def main():
     mode.add_argument(
         "--preflight", action="store_true", help="report local prerequisites as JSON and exit"
     )
+    mode.add_argument(
+        "--smoke",
+        action="store_true",
+        help="start isolated Edge, capture one frame, and verify OCR",
+    )
+    parser.add_argument(
+        "--headed", action="store_true", help="show the isolated Edge window during --smoke"
+    )
     parser.add_argument(
         "--port", type=int, default=0, help="loopback port, 0 selects an available port"
     )
@@ -590,6 +598,8 @@ def main():
         "--no-open", action="store_true", help="print the URL without opening a browser"
     )
     args = parser.parse_args()
+    if args.headed and not args.smoke:
+        parser.error("--headed requires --smoke; use the Edge checkbox in the presenter")
     replay = args.replay.resolve() if args.replay else None
     node = playwright = None
     if replay:
@@ -607,6 +617,29 @@ def main():
         if args.preflight:
             print(json.dumps(report, ensure_ascii=True, indent=2))
             return 0 if report["ok"] else 2
+        if args.smoke:
+            smoke_report = None
+            if report["ok"]:
+                from week8_smoke import run_smoke
+
+                try:
+                    smoke_report = run_smoke(
+                        args.out,
+                        Path(report["node"]),
+                        Path(report["playwright"]),
+                        headed=args.headed,
+                    )
+                except OSError as exc:
+                    smoke_report = {"ok": False, "error": f"无法保存冒烟测试证据：{exc}"}
+            ok = bool(smoke_report and smoke_report["ok"])
+            print(
+                json.dumps(
+                    {"ok": ok, "preflight": report, "smoke": smoke_report},
+                    ensure_ascii=True,
+                    indent=2,
+                )
+            )
+            return 0 if ok else 2
         if not report["ok"]:
             for check in report["checks"]:
                 if not check["ok"]:

@@ -12,6 +12,18 @@ python scripts/week8_demo.py
 
 如果只想检查环境，运行 `python scripts/week8_demo.py --preflight`，可以在 JSON 中看到每项的结果。一般无需手填路径，也可用 `--node <可执行文件>` 和 `--playwright <模块目录>` 覆盖自动发现。Edge 路径可由 `WEEK7_EDGE_EXECUTABLE` 指定。OCR 和固定模型版本见 [Week 7 的运行条件](../Week7/README.md)。换机时，按 `configs/week6_role_models.yaml` 配置 Tesseract DLL 和语言文件。传入 `--no-open` 会只显示面板地址。
 
+## 换机彩排
+
+在新电脑上准备 Python 3.12 和 `requirements.txt` 所列依赖，再按上面的说明准备 Playwright、Edge、OCR 路径和固定 Ollama 模型。先跑 `--preflight` 定位安装问题，然后运行冒烟测试。
+
+```powershell
+python scripts/week8_demo.py --smoke
+```
+
+冒烟测试使用实际安装的 Edge 打开隔离的本地看板，截取一帧，由项目 Tesseract OCR 核对 `Board overview` 和 `Focus view`，并验证浏览器桥接退出。加 `--headed` 可以短暂看到独立的 Edge 窗口。测试不点击控件、不调用模型推理。若失败，JSON 和证据目录会指出卡在启动、截图 OCR 或退出中的哪步。默认把 `report.json`、截图和浏览器日志写到 `outputs/week8-demo/smoke_*`，也可用 `--out` 指定位置。
+
+通过后再运行一次面板里的看板任务，确认本地模型和项目执行器也能完成闭环。冒烟结果只代表本次运行的电脑、依赖和配置。
+
 ## 现场运行
 
 在面板选择任务后点「开始演示」。右侧会更新为最近完整截图，让观众看见中间步骤。任务结束后显示操作前后对比和按顺序记录的事件。勾选「同时打开 Edge」可直接看到独立窗口，任务计时结束后终态会停留 8 秒。运行记录和失败日志默认在 `outputs/week8-demo/`。退出启动终端里的面板服务用 `Ctrl+C`。
