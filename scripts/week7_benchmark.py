@@ -54,6 +54,7 @@ VALID_ID = re.compile(r"[a-z][a-z0-9_-]{0,39}\Z")
 PROTOCOL = {"easy": "rolling_actions", "medium": "rolling_actions", "hard": "semantic_subtasks"}
 BUDGETS = {"easy": (4, 4, 110), "medium": (7, 7, 205), "hard": (12, 14, 410)}
 BRIDGE_TIMEOUT = 40
+MAX_VISIBLE_HOLD_SECONDS = 60
 
 
 def utc() -> str:
@@ -75,9 +76,13 @@ class BrowserError(RuntimeError):
 
 
 class Bridge:
-    def __init__(self, node: Path, playwright: Path, stderr):
+    def __init__(self, node: Path, playwright: Path, stderr, *, headed=False):
+        command = [str(node), str(ROOT / "scripts/week7_browser_bridge.cjs")]
+        if headed:
+            command.append("--headed")
+        self.headless = not headed
         self.proc = subprocess.Popen(
-            [str(node), str(ROOT / "scripts/week7_browser_bridge.cjs")],
+            command,
             cwd=ROOT,
             stdout=subprocess.PIPE,
             stdin=subprocess.PIPE,
@@ -307,7 +312,12 @@ def measured_case(bridge, task, size, case_dir):
     init = bridge.call(
         "start", width=width, height=height, app=task["app"], variant=task["initial"]["variant"]
     )
-    if (init["width"], init["height"], init["dpr"], init["headless"]) != (width, height, 1, True):
+    if (init["width"], init["height"], init["dpr"], init["headless"]) != (
+        width,
+        height,
+        1,
+        bridge.headless,
+    ):
         raise BrowserError("viewport identity mismatch")
     before = bridge.call("snapshot")
     if (
@@ -521,9 +531,22 @@ def main():
     parser.add_argument("--width", type=int, choices=[size[0] for size in SIZES])
     parser.add_argument("--resume", action="store_true")
     parser.add_argument(
+        "--headed", action="store_true", help="Show the isolated Edge fixture window"
+    )
+    parser.add_argument(
+        "--visible-hold-seconds",
+        type=int,
+        default=0,
+        help=f"Keep each scored fixture visible for 0 to {MAX_VISIBLE_HOLD_SECONDS} seconds (requires --headed)",
+    )
+    parser.add_argument(
         "--retest-candidate", action="store_true", help="Apply the opt-in Week 7 retest settings"
     )
     args = parser.parse_args()
+    if not 0 <= args.visible_hold_seconds <= MAX_VISIBLE_HOLD_SECONDS:
+        parser.error(f"--visible-hold-seconds must be between 0 and {MAX_VISIBLE_HOLD_SECONDS}")
+    if args.visible_hold_seconds and not args.headed:
+        parser.error("--visible-hold-seconds requires --headed")
     tasks = [t for t in load_suite() if not args.task_id or t["task_id"] in args.task_id]
     if not tasks or args.task_id and set(args.task_id) != {t["task_id"] for t in tasks}:
         parser.error("unknown selected task")
@@ -560,7 +583,11 @@ def main():
         "schedule": [{"task_id": task["task_id"], "size": list(size)} for task, size in schedule],
         "protocol_by_difficulty": PROTOCOL,
         "budgets_by_difficulty": {k: list(v) for k, v in BUDGETS.items()},
-        "condition": "isolated Edge headless browser viewport, DPR 1; no operating-system input",
+        "condition": (
+            "isolated Edge headed browser viewport, DPR 1; no operating-system input"
+            if args.headed
+            else "isolated Edge headless browser viewport, DPR 1; no operating-system input"
+        ),
         "visual_candidate_details": False,
         "node": str(args.node.resolve()),
         "playwright": str(args.playwright.resolve()),
@@ -582,7 +609,7 @@ def main():
             dump(out / "campaign.json", contract)
         rows = []
         with (out / "browser.stderr.log").open("a", encoding="utf-8") as stderr:
-            bridge = Bridge(args.node, args.playwright, stderr)
+            bridge = Bridge(args.node, args.playwright, stderr, headed=args.headed)
             try:
                 for task, size in schedule:
                     stem = f"{task['task_id']}_{size[0]}x{size[1]}"
@@ -605,6 +632,8 @@ def main():
                         f" ({row['model_requests']} model requests)",
                         flush=True,
                     )
+                    if args.visible_hold_seconds:
+                        time.sleep(args.visible_hold_seconds)
             finally:
                 bridge_exit = bridge.close()
         if bridge_exit != 0 or any(sha(ROOT / path) != digest for path, digest in pins.items()):

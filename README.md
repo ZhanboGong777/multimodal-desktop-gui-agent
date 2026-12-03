@@ -1,5 +1,11 @@
 # Multimodal Desktop GUI Agent
 
+### Week 8 demo presenter
+
+[Run the demo presenter](Document/Week8/README.md) to show live planning, the
+actual screen change, and the fixture's verification. A saved run can be replayed
+from its recorded frames and receipts.
+
 ### Week 7 evaluation and retest
 
 [The evaluation report and charts](Document/Week7/README.md) cover 20 tasks in
@@ -8,7 +14,7 @@ passed 11 of 40 attempts. The [paired retest](Document/Week7/Retest/README.md)
 evaluates opt-in OCR and planning changes on four selected tasks. The controlled
 Windows desktop acceptance records are in [Week 6](Document/Week6/README.md).
 
-Current test collection and lint: `3826 tests, ruff clean`.
+Current test collection and lint: `3833 tests, ruff clean`.
 
 ### Week 6 system v2.1.0
 

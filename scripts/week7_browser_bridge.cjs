@@ -28,14 +28,15 @@ function fixtureName(value, field) {
 }
 
 class BrowserBridge {
-  constructor() {
+  constructor(headed = false) {
+    this.headless = !headed;
     this.browser = null;
     this.context = null;
     this.page = null;
     this.fixtureURL = null;
   }
 
-  async launch() {
+  async launch(width, height) {
     const modulePath = process.env.WEEK7_PLAYWRIGHT_PATH ||
       path.resolve(path.dirname(process.execPath), '..', 'node_modules', 'playwright');
     const edgePath = process.env.WEEK7_EDGE_EXECUTABLE || EDGE_DEFAULT;
@@ -43,7 +44,11 @@ class BrowserBridge {
       throw new Error('Playwright module and Edge executable paths must be absolute');
     }
     const { chromium } = require(modulePath);
-    this.browser = await chromium.launch({ executablePath: edgePath, headless: true, timeout: 15000 });
+    const options = { executablePath: edgePath, headless: this.headless, timeout: 15000 };
+    if (!this.headless) {
+      options.args = [`--window-size=${width + 96},${height + 132}`, '--force-device-scale-factor=1'];
+    }
+    this.browser = await chromium.launch(options);
   }
 
   async start(request) {
@@ -57,8 +62,12 @@ class BrowserBridge {
     const destination = fixtureURL.href;
 
     await fs.access(FIXTURE);
+    const previousSize = this.page?.viewportSize();
+    if (!this.headless && previousSize && (previousSize.width !== width || previousSize.height !== height)) {
+      await this.close();
+    }
     if (!this.browser || !this.browser.isConnected()) {
-      await this.launch();
+      await this.launch(width, height);
     }
     if (this.context) {
       await this.context.close();
@@ -101,7 +110,7 @@ class BrowserBridge {
       this.context = context;
       this.page = page;
       this.fixtureURL = destination;
-      return { ...actual, version: this.browser.version(), headless: true };
+      return { ...actual, version: this.browser.version(), headless: this.headless };
     } catch (error) {
       await context.close();
       throw error;
@@ -193,7 +202,11 @@ function reply(message) {
 }
 
 async function main() {
-  const bridge = new BrowserBridge();
+  const args = process.argv.slice(2);
+  if (args.length && (args.length !== 1 || args[0] !== '--headed')) {
+    throw new Error('Usage: week7_browser_bridge.cjs [--headed]');
+  }
+  const bridge = new BrowserBridge(args.length === 1);
   const input = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
   try {
     for await (const line of input) {

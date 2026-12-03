@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>桌面 GUI 智能体演示</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f3f5f3;
+      --surface: #fff;
+      --ink: #172220;
+      --muted: #566260;
+      --line: #dce3df;
+      --green: #0b5c46;
+      --green-dark: #084937;
+      --green-soft: #e5f2ec;
+      --attention: #6c4510;
+      --attention-bg: #fff4dc;
+      --error: #932f32;
+      --error-bg: #fff0ed;
+      font: 15px/1.5 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+      background: var(--background);
+      color: var(--ink);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 300px; }
+    h1, h2, h3, p, figure { margin: 0; }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #40886f; outline-offset: 4px; }
+    .shell { width: min(100% - 64px, 1440px); margin-inline: auto; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; min-height: 70px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+    .brand-mark {
+      display: grid; place-items: center; width: 31px; height: 31px; border-radius: 8px; background: var(--green-dark);
+    }
+    .brand-mark::after { content: ""; width: 15px; height: 11px; border: 2px solid #c6efdc; border-radius: 3px; }
+    .mode-badge, .status-pill, .check-status {
+      display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 4px 10px;
+      font-size: 12px; font-weight: 700; white-space: nowrap; background: #edf0ee; color: #414f4c;
+    }
+    .mode-badge[data-mode="live"] { background: var(--green-soft); color: var(--green-dark); }
+    .mode-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .main { padding-block: 38px 28px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 26px; row-gap: 18px; margin-bottom: 26px; }
+    .hero h1 { font-size: clamp(28px, 3.6vw, 48px); letter-spacing: -.035em; line-height: 1.18; overflow-wrap: anywhere; }
+    .instruction { margin-top: 10px; max-width: 72ch; color: var(--muted); overflow-wrap: anywhere; }
+    .controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .start {
+      border: 1px solid var(--green); background: var(--green); color: #fff; padding: 11px 17px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; min-height: 45px;
+    }
+    .start:not(:disabled):hover { background: var(--green-dark); }
+    .start:disabled { background: #dfe6e1; color: #50615a; border-color: #dfe6e1; cursor: default; }
+    .edge-control { display: inline-flex; gap: 7px; align-items: center; font-size: 13px; color: var(--muted); cursor: pointer; }
+    .edge-control input { margin: 0; width: 17px; height: 17px; accent-color: var(--green); }
+    .dashboard { display: grid; grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 3px 9px #1235280a; }
+    .sidebar { padding: 19px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .card h2 { font-size: 17px; line-height: 1.4; }
+    .status-pill[data-kind="active"] { background: var(--green-soft); color: var(--green-dark); }
+    .status-pill[data-kind="passed"] { background: var(--green-soft); color: var(--green-dark); }
+    .status-pill[data-kind="failed"] { background: var(--error-bg); color: var(--error); }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 18px; overflow: hidden; border-radius: 9px; background: var(--line); border: 1px solid var(--line); }
+    .stat { background: #f7f9f7; padding: 10px 11px; min-width: 0; }
+    .stat:first-child { grid-column: span 2; }
+    .stat-label { display: block; color: var(--muted); font-size: 12px; }
+    .stat-value { display: inline-block; margin-top: 3px; font-size: 21px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .stat:first-child .stat-value { font-size: 30px; }
+    .stat-unit { margin-left: 4px; color: var(--muted); font-size: 12px; }
+    .stages { list-style: none; margin: 20px 0 0; padding: 0; }
+    .stage { position: relative; display: flex; align-items: center; gap: 10px; min-height: 36px; color: var(--muted); }
+    .stage::before { content: ""; position: absolute; width: 1px; height: 14px; background: var(--line); left: 9px; top: 29px; }
+    .stage:last-child::before { display: none; }
+    .stage-dot { width: 19px; height: 19px; border: 1px solid #a9b6af; border-radius: 50%; background: var(--surface); display: grid; place-items: center; flex: 0 0 19px; font-size: 12px; }
+    .stage[data-state="current"] { color: var(--green-dark); font-weight: 700; }
+    .stage[data-state="current"] .stage-dot { border: 2px solid var(--green); background: var(--green-soft); }
+    .stage[data-state="done"] .stage-dot { color: var(--green-dark); background: var(--green-soft); border-color: #b3d0c0; }
+    .stage[data-state="failed"] { color: var(--error); font-weight: 700; }
+    .stage[data-state="failed"] .stage-dot { color: var(--error); background: var(--error-bg); border-color: #e2b1ac; }
+    .details { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+    .details > div { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 6px; margin-top: 5px; font-size: 12px; }
+    .details dt { color: var(--muted); }
+    .details dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
+    .evidence { min-width: 0; display: grid; gap: 15px; }
+    .visual, .verification { padding: 19px; min-width: 0; }
+    .visual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 13px; }
+    .frame { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #f6f8f6; }
+    .frame figcaption { background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 11px; font-size: 13px; font-weight: 700; }
+    .preview { display: grid; place-items: center; position: relative; aspect-ratio: 4/3; }
+    .preview img { display: block; width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; }
+    .frame-note { padding: 8px; color: var(--muted); font-size: 13px; text-align: center; }
+    .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 10px; row-gap: 8px; list-style: none; padding: 0; margin: 12px 0 0; }
+    .checks li { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; min-width: 0; }
+    .check-label { font-size: 13px; font-weight: 600; }
+    .check-status[data-kind="passed"] { background: var(--green-soft); color: var(--green-dark); }
+    .check-status[data-kind="failed"] { background: var(--error-bg); color: var(--error); }
+    .check-status { padding: 3px 8px; }
+    .journal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 8px; margin-top: 13px; color: var(--muted); font-size: 13px; }
+    .journal code { color: var(--ink); overflow-wrap: anywhere; font-size: 12px; }
+    .notice { margin: 0 0 14px; border-radius: 8px; padding: 10px 13px; overflow-wrap: anywhere; color: var(--attention); background: var(--attention-bg); }
+    .notice[data-kind="terminal"] { color: var(--error); background: var(--error-bg); }
+    .footer { padding: 15px 0 11px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    @media (max-width: 1050px) {
+      .shell { width: min(100% - 40px, 1440px); }
+      .dashboard { grid-template-columns: 240px minmax(0, 1fr); gap: 13px; }
+      .main { padding-top: 25px; }
+      .sidebar, .visual, .verification { padding: 15px; }
+    }
+    @media (max-width: 760px) {
+      .hero, .dashboard { grid-template-columns: 1fr; }
+      .hero { margin-bottom: 16px; }
+      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stat:first-child { grid-column: auto; }
+      .stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; margin-top: 12px; }
+      .stage::before { display: none; }
+      .topbar-inner { min-height: 55px; }
+    }
+    @media (max-width: 450px) {
+      .shell { width: calc(100% - 28px); }
+      .visual-grid { grid-template-columns: 1fr; }
+      .checks { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <p class="brand"><span aria-hidden="true" class="brand-mark"></span>桌面 GUI 智能体</p>
+      <span id="mode" class="mode-badge" data-mode="unknown">连接中</span>
+    </div>
+  </header>
+  <main class="shell main">
+    <section class="hero" aria-labelledby="task-title">
+      <div>
+        <h1 id="task-title">桌面任务</h1>
+        <p id="instruction" class="instruction" hidden></p>
+      </div>
+      <div id="controls" class="controls" hidden>
+        <label class="edge-control">
+          <input id="headed" type="checkbox">同时打开 Edge
+        </label>
+        <button id="start" class="start" type="button" disabled>开始演示</button>
+      </div>
+    </section>
+    <p id="notice" class="notice" hidden></p>
+    <div class="dashboard">
+      <section class="card sidebar" aria-labelledby="progress-title">
+        <div class="card-header">
+          <h2 id="progress-title">执行进度</h2>
+          <span id="status" class="status-pill">连接中</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="stat-label">耗时</span><strong id="elapsed" class="stat-value">—</strong><span class="stat-unit">秒</span></div>
+          <div class="stat"><span class="stat-label">模型请求</span><strong id="requests" class="stat-value">—</strong></div>
+          <div class="stat"><span class="stat-label">已确认动作</span><strong id="actions" class="stat-value">—</strong></div>
+        </div>
+        <ol id="stages" class="stages">
+          <li class="stage"><span class="stage-dot" aria-hidden="true"></span>屏幕感知</li>
+          <li class="stage"><span class="stage-dot" aria-hidden="true"></span>模型规划</li>
+          <li class="stage"><span class="stage-dot" aria-hidden="true"></span>动作执行</li>
+          <li class="stage"><span class="stage-dot" aria-hidden="true"></span>结果验证</li>
+        </ol>
+        <dl class="details">
+          <div><dt>本地模型</dt><dd id="model">—</dd></div>
+          <div><dt>动作目标</dt><dd id="target">—</dd></div>
+          <div><dt>执行器</dt><dd>项目 · Edge 页面</dd></div>
+        </dl>
+      </section>
+      <div class="evidence">
+        <section class="card visual" aria-labelledby="visual-title">
+          <h2 id="visual-title">屏幕记录</h2>
+          <div class="visual-grid">
+            <figure class="frame">
+              <figcaption>操作前</figcaption>
+              <div class="preview">
+                <p id="before-note" class="frame-note">等待初始观测</p>
+                <img id="before-image" alt="任务操作前的真实截图" hidden>
+              </div>
+            </figure>
+            <figure class="frame">
+              <figcaption>操作后</figcaption>
+              <div class="preview">
+                <p id="after-note" class="frame-note">等待终态截图</p>
+                <img id="after-image" alt="任务操作后的真实截图" hidden>
+              </div>
+            </figure>
+          </div>
+        </section>
+        <section class="card verification" aria-labelledby="verification-title">
+          <h2 id="verification-title">独立验收</h2>
+          <ul class="checks">
+            <li><span class="check-label">屏幕条件</span><span id="screen-check" class="check-status">待验证</span></li>
+            <li><span class="check-label">应用状态</span><span id="application-check" class="check-status">待验证</span></li>
+            <li><span class="check-label">事件顺序</span><span id="event-check" class="check-status">待验证</span></li>
+          </ul>
+          <p id="journal" class="journal" hidden>应用事件 <code id="event"></code></p>
+        </section>
+      </div>
+    </div>
+    <p id="run" class="footer" hidden></p>
+    <div id="announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  </main>
+  <script>
+    "use strict";
+    const byId = (id) => document.getElementById(id);
+    const controls = byId("controls");
+    const startButton = byId("start");
+    const headedInput = byId("headed");
+    const stages = Array.from(byId("stages").children);
+    const labels = new Map([
+      ["ready", "等待开始"], ["starting", "启动中"], ["observing", "正在观察"],
+      ["planning", "模型规划中"], ["executing", "正在执行"], ["verifying", "正在验证"],
+      ["succeeded", "成功"], ["failed", "失败"],
+    ]);
+    const indexes = new Map([
+      ["starting", 0], ["observing", 0], ["planning", 1], ["executing", 2], ["verifying", 3],
+    ]);
+    const frames = {
+      before: { image: byId("before-image"), note: byId("before-note"), fallback: "等待初始观测" },
+      after: { image: byId("after-image"), note: byId("after-note"), fallback: "等待终态截图" },
+    };
+    let state = null;
+    let isSubmitting = false;
+    let hasConnection = false;
+    let startError = "";
+    let timer;
+    let inflight;
+    let runKey = null;
+    let lastStage = -1;
+    let lastAnnouncement = "";
+
+    function present(value) {
+      return typeof value === "string" && value.trim() ? value.trim() : "";
+    }
+
+    function number(value) {
+      return typeof value === "number" && Number.isFinite(value) && value >= 0;
+    }
+
+    function frameURL(value, slot) {
+      if (typeof value !== "string") return "";
+      const relative = "api/frame/" + slot;
+      const route = value.split("?", 1)[0];
+      if (route !== relative && route !== "/" + relative) return "";
+      try {
+        const url = new URL(value, location.href);
+        if (url.origin !== location.origin || url.pathname !== "/api/frame/" + slot) return "";
+        if (url.hash || url.username || url.password) return "";
+        return url.href;
+      } catch {
+        return "";
+      }
+    }
+
+    function renderFrame(slot, value, phase) {
+      const frame = frames[slot];
+      const url = frameURL(value, slot);
+      if (!url) {
+        frame.image.removeAttribute("src");
+        frame.image.hidden = true;
+        frame.note.hidden = false;
+        frame.note.textContent = phase === "failed" || phase === "succeeded" ? "此轮暂无截图" : frame.fallback;
+        return;
+      }
+      if (frame.image.getAttribute("src") === url) return;
+      frame.note.textContent = "正在加载截图";
+      frame.note.hidden = false;
+      frame.image.hidden = true;
+      frame.image.onload = () => {
+        if (frame.image.getAttribute("src") !== url) return;
+        frame.image.hidden = false;
+        frame.note.hidden = true;
+      };
+      frame.image.onerror = () => {
+        if (frame.image.getAttribute("src") !== url) return;
+        frame.image.hidden = true;
+        frame.note.textContent = "截图暂不可用";
+        frame.note.hidden = false;
+      };
+      frame.image.setAttribute("src", url);
+    }
+
+    function renderCheck(id, value) {
+      const element = byId(id);
+      element.dataset.kind = value === true ? "passed" : value === false ? "failed" : "pending";
+      element.textContent = value === true ? "通过" : value === false ? "未通过" : "待验证";
+    }
+
+    function renderStages(phase, data) {
+      const key = (data.mode || "live") + ":" + (data.run_id || "");
+      if (runKey !== key || phase === "ready") lastStage = -1;
+      runKey = key;
+      const current = indexes.get(phase) ?? -1;
+      if (current >= 0) lastStage = current;
+      let failed = -1;
+      if (phase === "failed") {
+        const knownFailedCheck = Object.values(data.checks || {}).includes(false);
+        failed = knownFailedCheck ? 3 : lastStage;
+      }
+      stages.forEach((item, i) => {
+        let style = "waiting";
+        if (phase === "succeeded" || (current >= 0 && i < current) || (failed >= 0 && i < failed)) style = "done";
+        if (i === current) style = "current";
+        if (i === failed) style = "failed";
+        item.dataset.state = style;
+        if (style === "current") item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+        item.firstElementChild.textContent = style === "done" ? "✓" : style === "failed" ? "!" : "";
+        item.setAttribute("aria-label", item.lastChild.textContent + "，" + ({
+          waiting: "待处理", current: "进行中", done: "已完成", failed: "失败",
+        })[style]);
+      });
+    }
+
+    function render() {
+      const data = state || {};
+      const phase = labels.has(data.phase) ? data.phase : "";
+      const mode = data.mode === "replay" ? "replay" : phase ? "live" : "unknown";
+      const badge = byId("mode");
+      badge.dataset.mode = mode;
+      badge.textContent = mode === "replay" ? "已保存回放" : mode === "live" ? "实时运行" : "连接中";
+      byId("task-title").textContent = present(data.task?.title) || "桌面任务";
+      const instruction = byId("instruction");
+      instruction.textContent = present(data.task?.instruction);
+      instruction.hidden = !instruction.textContent;
+
+      const active = isSubmitting || indexes.has(phase);
+      const status = byId("status");
+      status.dataset.kind = phase === "failed" ? "failed" : phase === "succeeded" ? "passed" : active ? "active" : "quiet";
+      status.textContent = isSubmitting ? "启动中" : labels.get(phase) || "连接中";
+      controls.hidden = mode !== "live" && data.can_start !== true;
+      const canStart = hasConnection && !isSubmitting && !active && data.can_start === true;
+      headedInput.disabled = !canStart;
+      startButton.disabled = !canStart;
+      startButton.textContent = active ? "运行中" : phase === "succeeded" || phase === "failed" ? "再运行一次" : "开始演示";
+
+      const notice = byId("notice");
+      const terminalError = phase === "failed";
+      const connectionMessage = !hasConnection && state ? "暂时无法读取最新状态，正在重连。" : !hasConnection ? "正在连接演示服务。" : "";
+      notice.textContent = terminalError
+        ? present(data.error) || "本轮演示未完成。"
+        : startError || connectionMessage || present(data.error);
+      notice.dataset.kind = terminalError ? "terminal" : "transient";
+      notice.hidden = !notice.textContent;
+
+      byId("elapsed").textContent = number(data.elapsed_seconds) ? data.elapsed_seconds.toFixed(1) : "—";
+      byId("requests").textContent = number(data.model_requests) ? data.model_requests : "—";
+      byId("actions").textContent = number(data.confirmed_actions) ? data.confirmed_actions : "—";
+      byId("model").textContent = present(data.model) || present(data.model?.name) || present(data.model_name) || "—";
+      byId("target").textContent = present(data.target) || "—";
+      renderStages(phase, data);
+      renderFrame("before", data.frames?.before, phase);
+      renderFrame("after", data.frames?.after, phase);
+      renderCheck("screen-check", data.checks?.screen);
+      renderCheck("application-check", data.checks?.application);
+      renderCheck("event-check", data.checks?.event);
+      byId("event").textContent = present(data.event);
+      byId("journal").hidden = !byId("event").textContent;
+      const run = byId("run");
+      run.hidden = !present(data.run_id);
+      run.textContent = present(data.run_id) ? "运行记录 " + data.run_id : "";
+
+      const announcement = [status.textContent, notice.textContent].filter(Boolean).join("。");
+      if (announcement !== lastAnnouncement) {
+        byId("announcement").textContent = announcement;
+        lastAnnouncement = announcement;
+      }
+    }
+
+    function queuePoll(delay) {
+      clearTimeout(timer);
+      timer = setTimeout(poll, delay);
+    }
+
+    async function poll() {
+      const controller = new AbortController();
+      inflight = controller;
+      const timeout = setTimeout(() => controller.abort(), 4000);
+      try {
+        const response = await fetch("api/state", { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error("状态请求失败");
+        const next = await response.json();
+        if (!next || !labels.has(next.phase)) throw new Error("状态数据不可用");
+        if (inflight !== controller) return;
+        state = next;
+        hasConnection = true;
+        if (indexes.has(next.phase)) startError = "";
+      } catch {
+        if (inflight === controller) hasConnection = false;
+      } finally {
+        clearTimeout(timeout);
+        if (inflight === controller) {
+          inflight = null;
+          render();
+          queuePoll(hasConnection ? 800 : 1600);
+        }
+      }
+    }
+
+    startButton.addEventListener("click", async () => {
+      if (!state || state.can_start !== true || !hasConnection || isSubmitting) return;
+      clearTimeout(timer);
+      if (inflight) {
+        inflight.abort();
+        inflight = null;
+      }
+      isSubmitting = true;
+      startError = "";
+      render();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch("api/start", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ headed: headedInput.checked }), signal: controller.signal,
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || result?.ok === false) {
+          throw new Error(present(result?.error) || "服务未接受启动请求。");
+        }
+        if (result && labels.has(result.phase)) state = result;
+      } catch (error) {
+        startError = error.name === "AbortError"
+          ? "启动请求未收到回执，正在核对运行状态。"
+          : "启动暂未完成。" + (present(error.message) || "正在核对运行状态。");
+      } finally {
+        clearTimeout(timeout);
+        isSubmitting = false;
+        render();
+        queuePoll(0);
+      }
+    });
+
+    render();
+    queuePoll(0);
+  </script>
+</body>
+</html>
