@@ -28,8 +28,8 @@
     [hidden] { display: none !important; }
     body { margin: 0; min-width: 300px; }
     h1, h2, h3, p, figure { margin: 0; }
-    button, input { font: inherit; }
-    button:focus-visible, input:focus-visible { outline: 3px solid #40886f; outline-offset: 4px; }
+    button, input, select { font: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #40886f; outline-offset: 4px; }
     .shell { width: min(100% - 64px, 1440px); margin-inline: auto; }
     .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
     .topbar-inner { display: flex; align-items: center; justify-content: space-between; min-height: 70px; gap: 16px; }
@@ -48,7 +48,14 @@
     .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 26px; row-gap: 18px; margin-bottom: 26px; }
     .hero h1 { font-size: clamp(28px, 3.6vw, 48px); letter-spacing: -.035em; line-height: 1.18; overflow-wrap: anywhere; }
     .instruction { margin-top: 10px; max-width: 72ch; color: var(--muted); overflow-wrap: anywhere; }
-    .controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .controls { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 10px; align-items: center; }
+    .scenario-control { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px; align-items: center; grid-column: 1 / -1; }
+    .scenario-control label { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .scenario-control select {
+      min-width: 0; max-width: 214px; padding: 7px 8px; width: 100%; background: var(--surface);
+      border: 1px solid #a9b6af; border-radius: 7px; color: var(--ink); font-size: 13px;
+    }
+    .scenario-control select:disabled { color: var(--muted); background: #edf0ee; border-color: var(--line); }
     .start {
       border: 1px solid var(--green); background: var(--green); color: #fff; padding: 11px 17px;
       border-radius: 8px; font-weight: 700; cursor: pointer; min-height: 45px;
@@ -115,6 +122,7 @@
     @media (max-width: 760px) {
       .hero, .dashboard { grid-template-columns: 1fr; }
       .hero { margin-bottom: 16px; }
+      .controls { justify-self: start; }
       .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .stat:first-child { grid-column: auto; }
       .stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; margin-top: 12px; }
@@ -142,6 +150,10 @@
         <p id="instruction" class="instruction" hidden></p>
       </div>
       <div id="controls" class="controls" hidden>
+        <div id="scenario-control" class="scenario-control" hidden>
+          <label id="scenario-label" for="scenario">演示任务</label>
+          <select id="scenario" disabled></select>
+        </div>
         <label class="edge-control">
           <input id="headed" type="checkbox">同时打开 Edge
         </label>
@@ -170,6 +182,7 @@
           <div><dt>本地模型</dt><dd id="model">—</dd></div>
           <div><dt>动作目标</dt><dd id="target">—</dd></div>
           <div><dt>执行器</dt><dd>项目 · Edge 页面</dd></div>
+          <div id="stage-progress" hidden><dt>阶段确认</dt><dd id="stage-progress-value"></dd></div>
         </dl>
       </section>
       <div class="evidence">
@@ -212,6 +225,8 @@
     const controls = byId("controls");
     const startButton = byId("start");
     const headedInput = byId("headed");
+    const scenarioControl = byId("scenario-control");
+    const scenarioInput = byId("scenario");
     const stages = Array.from(byId("stages").children);
     const labels = new Map([
       ["ready", "等待开始"], ["starting", "启动中"], ["observing", "正在观察"],
@@ -234,6 +249,7 @@
     let runKey = null;
     let lastStage = -1;
     let lastAnnouncement = "";
+    let scenarioOptionsKey = "";
 
     function present(value) {
       return typeof value === "string" && value.trim() ? value.trim() : "";
@@ -318,6 +334,29 @@
       });
     }
 
+    function renderScenario(data, canStart, terminal) {
+      const choices = new Map();
+      for (const item of Array.isArray(data.scenarios) ? data.scenarios : []) {
+        if (present(item?.id) && present(item.title)) choices.set(item.id, item.title);
+      }
+      const key = JSON.stringify(Array.from(choices));
+      if (key !== scenarioOptionsKey) {
+        const preferred = choices.has(scenarioInput.value) ? scenarioInput.value : "board-01";
+        const options = Array.from(choices, ([id, title]) => {
+          const option = document.createElement("option");
+          option.value = id;
+          option.textContent = title;
+          return option;
+        });
+        scenarioInput.replaceChildren(...options);
+        scenarioInput.value = choices.has(preferred) ? preferred : options[0]?.value || "";
+        scenarioOptionsKey = key;
+      }
+      scenarioControl.hidden = choices.size < 2;
+      scenarioInput.disabled = !canStart || scenarioControl.hidden;
+      byId("scenario-label").textContent = terminal ? "下次演示的任务" : "演示任务";
+    }
+
     function render() {
       const data = state || {};
       const phase = labels.has(data.phase) ? data.phase : "";
@@ -338,7 +377,10 @@
       const canStart = hasConnection && !isSubmitting && !active && data.can_start === true;
       headedInput.disabled = !canStart;
       startButton.disabled = !canStart;
-      startButton.textContent = active ? "运行中" : phase === "succeeded" || phase === "failed" ? "再运行一次" : "开始演示";
+      const terminal = phase === "succeeded" || phase === "failed";
+      renderScenario(data, canStart, terminal);
+      const changedTask = !scenarioControl.hidden && present(data.task?.id) && data.task.id !== scenarioInput.value;
+      startButton.textContent = active ? "运行中" : terminal && !changedTask ? "再运行一次" : "开始演示";
 
       const notice = byId("notice");
       const terminalError = phase === "failed";
@@ -354,6 +396,10 @@
       byId("actions").textContent = number(data.confirmed_actions) ? data.confirmed_actions : "—";
       byId("model").textContent = present(data.model) || present(data.model?.name) || present(data.model_name) || "—";
       byId("target").textContent = present(data.target) || "—";
+      const progress = data.progress;
+      byId("stage-progress").hidden = !progress;
+      byId("stage-progress-value").textContent = progress
+        ? `${progress.confirmed} / ${progress.total} · 重试 ${progress.retries} 次` : "";
       renderStages(phase, data);
       renderFrame("before", data.frames?.before, phase);
       renderFrame("after", data.frames?.after, phase);
@@ -403,8 +449,12 @@
       }
     }
 
+    scenarioInput.addEventListener("change", render);
+
     startButton.addEventListener("click", async () => {
-      if (!state || state.can_start !== true || !hasConnection || isSubmitting) return;
+      if (!state || state.can_start !== true || !hasConnection || isSubmitting || startButton.disabled) return;
+      const payload = { headed: headedInput.checked };
+      if (!scenarioControl.hidden && scenarioInput.value) payload.task_id = scenarioInput.value;
       clearTimeout(timer);
       if (inflight) {
         inflight.abort();
@@ -418,7 +468,7 @@
       try {
         const response = await fetch("api/start", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ headed: headedInput.checked }), signal: controller.signal,
+          body: JSON.stringify(payload), signal: controller.signal,
         });
         const result = await response.json().catch(() => null);
         if (!response.ok || result?.ok === false) {

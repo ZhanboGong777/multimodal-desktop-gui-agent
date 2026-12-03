@@ -169,3 +169,24 @@ def test_start_restricts_a_live_run_to_one_case_and_one_process(
         "8",
     ]
     assert launched[0][launched[0].index("--task-id") + 1] == "board-01"
+
+
+@pytest.mark.parametrize("task_id", ["catalogue-03", "travel-05"])
+def test_new_scenarios_only_launch_bounded_fixture_runner(
+    presenter_module, tmp_path, monkeypatch, task_id
+):
+    demo = presenter_module
+    launched = []
+
+    def popen(command, **_kwargs):
+        launched.append(command)
+        return SimpleNamespace(poll=lambda: None)
+
+    monkeypatch.setattr(demo.subprocess, "Popen", popen)
+    presenter = demo.Presenter(tmp_path, Path("node"), Path("playwright"))
+    assert presenter.start(False, task_id="inventory-01") is False
+    assert presenter.start(False, task_id=task_id) is True
+    state, _ = presenter.snapshot()
+    assert state["task"]["id"] == task_id and state["phase"] == "starting"
+    assert len(launched) == 1 and "--staged-recovery" in launched[0]
+    assert launched[0][launched[0].index("--task-id") + 1] == task_id

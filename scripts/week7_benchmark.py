@@ -303,11 +303,18 @@ def ordered_events(events, sequence):
     return all(required in available for required in sequence)
 
 
-def measured_case(bridge, task, size, case_dir):
+def measured_case(bridge, task, size, case_dir, *, staged_recovery=False):
     case_dir.mkdir(exist_ok=False)
     width, height = size
     kind = task["difficulty"]
     protocol = PROTOCOL[kind]
+    request_timeout = 90
+    if staged_recovery:
+        from week8_staged_recovery import PROTOCOL as STAGED_PROTOCOL
+        from week8_staged_recovery import REQUEST_TIMEOUT_SECONDS, run_staged
+
+        protocol = STAGED_PROTOCOL
+        request_timeout = REQUEST_TIMEOUT_SECONDS
     max_actions, max_requests, timeout = BUDGETS[kind]
     init = bridge.call(
         "start", width=width, height=height, app=task["app"], variant=task["initial"]["variant"]
@@ -346,7 +353,7 @@ def measured_case(bridge, task, size, case_dir):
         text_model_name=MODEL,
         base_url=ENDPOINT + "/v1",
         api_key="ollama-local",
-        timeout_seconds=90,
+        timeout_seconds=request_timeout,
         max_retries=0,
         temperature=0,
         max_tokens=4096,
@@ -386,17 +393,29 @@ def measured_case(bridge, task, size, case_dir):
             recorder=recorder,
         )
 
-    runner = AutomaticWorkflowRunner(
-        case_dir / "runtime",
-        client,
-        factory,
-        max_model_requests=max_requests,
-        max_decomposition_rounds=2,
-        initial_observer=lambda d: viewport.observer(config, d).observe(),
-        protocol_mode=protocol,
-    )
     tick = time.perf_counter()
-    result = runner.run(request, options)
+    if staged_recovery:
+        result = run_staged(
+            task,
+            options,
+            case_dir / "runtime",
+            factory,
+            lambda directory: viewport.observer(config, directory),
+            client,
+            max_requests,
+        )
+    else:
+        runner = AutomaticWorkflowRunner(
+            case_dir / "runtime",
+            client,
+            factory,
+            max_model_requests=max_requests,
+            max_decomposition_rounds=2,
+            initial_observer=lambda d: viewport.observer(config, d).observe(),
+            protocol_mode=protocol,
+        )
+        tick = time.perf_counter()
+        result = runner.run(request, options)
     elapsed = time.perf_counter() - tick
     if result.status == "cancelled":
         raise KeyboardInterrupt("Benchmark interrupted by operator")
@@ -542,7 +561,17 @@ def main():
     parser.add_argument(
         "--retest-candidate", action="store_true", help="Apply the opt-in Week 7 retest settings"
     )
+    parser.add_argument(
+        "--staged-recovery",
+        action="store_true",
+        help="Use screen-gated recovery for explicit catalogue-03/travel-05 tasks",
+    )
     args = parser.parse_args()
+    if args.staged_recovery:
+        from week8_staged_recovery import MAX_ATTEMPTS, REQUEST_TIMEOUT_SECONDS, STAGES
+
+        if not args.task_id or set(args.task_id) - STAGES.keys():
+            parser.error("--staged-recovery requires an explicit supported --task-id")
     if not 0 <= args.visible_hold_seconds <= MAX_VISIBLE_HOLD_SECONDS:
         parser.error(f"--visible-hold-seconds must be between 0 and {MAX_VISIBLE_HOLD_SECONDS}")
     if args.visible_hold_seconds and not args.headed:
@@ -576,6 +605,8 @@ def main():
         source_paths.extend(
             ROOT / "scripts" / f"week7_retest_{name}.py" for name in ("ocr", "semantic")
         )
+    if args.staged_recovery:
+        source_paths.append(ROOT / "scripts/week8_staged_recovery.py")
     pins = {p.relative_to(ROOT).as_posix(): sha(p) for p in source_paths}
     contract = {
         "model": model_identity(),
@@ -592,6 +623,12 @@ def main():
         "node": str(args.node.resolve()),
         "playwright": str(args.playwright.resolve()),
     }
+    if args.staged_recovery:
+        contract["staged_recovery"] = {
+            "max_attempts_per_stage": MAX_ATTEMPTS,
+            "request_timeout_seconds": REQUEST_TIMEOUT_SECONDS,
+            "tasks": sorted(set(args.task_id)),
+        }
     if args.retest_candidate:
         contract["retest_strategy"] = "ocr-and-predicate-schema-v1"
     with campaign_lock(out / "active.lock"), ExitStack() as patches:
@@ -624,7 +661,11 @@ def main():
                         continue
                     print(f"{utc()} START {stem}", flush=True)
                     row = measured_case(
-                        bridge, task, size, out / f"{stem}_a{len(existing) + 1:02d}"
+                        bridge,
+                        task,
+                        size,
+                        out / f"{stem}_a{len(existing) + 1:02d}",
+                        staged_recovery=args.staged_recovery,
                     )
                     rows.append(row)
                     print(
