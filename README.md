@@ -1,5 +1,15 @@
 # Multimodal Desktop GUI Agent
 
+### Week 7 evaluation and retest
+
+[The evaluation report and charts](Document/Week7/README.md) cover 20 tasks in
+four offline browser applications at two viewport sizes. The original model
+passed 11 of 40 attempts. The [paired retest](Document/Week7/Retest/README.md)
+evaluates opt-in OCR and planning changes on four selected tasks. The controlled
+Windows desktop acceptance records are in [Week 6](Document/Week6/README.md).
+
+Current test collection and lint: `3826 tests, ruff clean`.
+
 ### Week 6 system v2.1.0
 
 The `codex/week6-full-requirements` branch implements model-generated ordered
@@ -20,8 +30,6 @@ The unfiltered final regression passed **3803 tests in 664.89s**;
 pytest and Ruff actually exited0. All286 source/config/test files matched before,
 after and against the freeze. The tested README is retained separately because
 this final documentation update follows testing.
-
-Validation summary: `3803 tests, ruff clean`.
 
 On8 fully annotated synthetic held-out frames, persistent bilingual OCR achieved
 93.6508% text F1; two batches measured108.291 and109.888ms warm full-frame median

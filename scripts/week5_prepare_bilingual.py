@@ -245,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps({"manifest": str(Path(args.output_dir).resolve() / "manifest.json"),
                       "outputs": manifest["outputs"],
                       "literal_lexical_evidence": manifest["literal_lexical_evidence"],
-                      "test_data_consumed": False, "tokenized": False}, indent=2, ensure_ascii=False))
+                      "test_data_consumed": False, "tokenized": False}, indent=2, ensure_ascii=True))
     return 0
 
 

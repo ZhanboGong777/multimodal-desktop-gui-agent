@@ -23,7 +23,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"original-goal preparation refused: {exc}", file=sys.stderr)
         return 2
     print(json.dumps({"outputs": manifest["outputs"], "selected_fields": manifest["selected_fields"],
-                      "test_data_consumed": False, "tokenized": False}, ensure_ascii=False, indent=2))
+                      "test_data_consumed": False, "tokenized": False}, ensure_ascii=True, indent=2))
     return 0
 
 
