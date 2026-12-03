@@ -31,3 +31,8 @@
 # Keep the two CRLF test sources identical to their executed, hash-pinned bytes.
 /tests/test_week6_semantic_output_constraints.py -text -whitespace
 /tests/test_week6_semantic_text_context.py -text -whitespace
+
+# Keep the Week 7 fixture and its browser bridge readable and hash-stable.
+/scripts/week7_browser_bridge.cjs text eol=lf
+/scripts/week7_fixtures.html text eol=lf
+/Document/Week7/results/**/*.csv text eol=lf

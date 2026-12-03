@@ -1,0 +1,73 @@
+{
+  "schema_version": "week7.evaluation.plots.v1",
+  "sources": [
+    {
+      "path": "../summary.json",
+      "sha256": "1fc2170d27b6d28d54e9fc12fc35802d7769a7714543ca7e554c519bbf6eb338"
+    },
+    {
+      "path": "../runs.csv",
+      "sha256": "a8048b8ce0725d683e51848c76b303b35904268d2d604cc1c64594280fa0a337"
+    }
+  ],
+  "raw_input_sha256_from_summary": "c09a7dd72b79c565434b490adcee7381b47abdf9cab5bc2a8442f3b2419b155e",
+  "renderer": {
+    "library": "Pillow",
+    "version": "13.0.0",
+    "font": "msyh.ttc",
+    "font_sha256": "d79c55e68b1131eea0cc1c47be4f572d964f28c682e143db2ad09c1e4cb07a3f",
+    "script_sha256": "338fd97d90aec2204070def252056f22f846638d02fa2a52dd94856340fe629e"
+  },
+  "global_metrics": {
+    "attempted_runs": 40,
+    "success_runs": 11,
+    "failure_runs": 25,
+    "blocked_runs": 4,
+    "success_rate": 0.275,
+    "mean_elapsed_seconds": 90.41061985,
+    "success_time_count": 11,
+    "mean_success_elapsed_seconds": 26.854102363636365,
+    "attempted_actions": 18,
+    "action_errors": 0,
+    "action_error_rate": 0.0,
+    "error_category_counts": [
+      {
+        "error_category": null,
+        "count": 11
+      },
+      {
+        "error_category": "goal_incomplete",
+        "count": 2
+      },
+      {
+        "error_category": "planning_or_precondition",
+        "count": 27
+      }
+    ]
+  },
+  "charts": [
+    {
+      "file": "outcomes_by_app_viewport.png",
+      "sha256": "5b9975a0df1d6b47b968a95569d7348fb8f471f28bd597de50488b99b743cf8f",
+      "width_px": 1536,
+      "height_px": 1726,
+      "dpi": 240,
+      "nominal_width_inches": 6.4
+    },
+    {
+      "file": "elapsed_by_difficulty_viewport.png",
+      "sha256": "09d10e12d2c57f7b256d077a34efc4bc5a7750d5221927c8cbbe252f41294615",
+      "width_px": 1536,
+      "height_px": 1422,
+      "dpi": 240,
+      "nominal_width_inches": 6.4
+    }
+  ],
+  "csv_encoding": "UTF-8 without BOM; null scalars are empty fields",
+  "csv_null_input": "Empty error_category fields in runs.csv are interpreted as null; use JSONL to distinguish literal empty strings",
+  "matrix_semantics": "Cartesian app/difficulty × observed viewports; no-run cells have zero counts and null rates/means",
+  "matrices": {
+    "app_viewport_metrics.csv": "05b324609918d653eb8051b8fe507dcb76d862af5535855524b860e4d6096a7f",
+    "difficulty_viewport_metrics.csv": "2ed07b1f3ed1d17856e6522a396f7356956597ebfd6fab1f59828a1d43b1910a"
+  }
+}

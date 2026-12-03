@@ -1,0 +1,229 @@
+{
+  "schema": "week7.tasks.v1",
+  "resolutions": [
+    { "width": 1024, "height": 768 },
+    { "width": 1600, "height": 900 }
+  ],
+  "tasks": [
+    {
+      "task_id": "inventory-01",
+      "app": "inventory",
+      "difficulty": "easy",
+      "instruction": "In Workshop Inventory, switch the stock records to Compact view.",
+      "expect_text": ["Compact view active"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "view": "compact", "stage": "overview" },
+      "expected_events": ["inventory_view_changed"],
+      "nominal_actions": 1
+    },
+    {
+      "task_id": "inventory-02",
+      "app": "inventory",
+      "difficulty": "easy",
+      "instruction": "In Workshop Inventory, use the In Stock filter so only available items are shown.",
+      "expect_text": ["Showing In Stock"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "filter": "in_stock", "stage": "overview" },
+      "expected_events": ["inventory_filter_changed"],
+      "nominal_actions": 1
+    },
+    {
+      "task_id": "inventory-03",
+      "app": "inventory",
+      "difficulty": "medium",
+      "instruction": "In Workshop Inventory, open Copper Lamp and pin the item.",
+      "expect_text": ["Pinned Copper Lamp"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_item": "Copper Lamp", "pinned_item": "Copper Lamp", "stage": "pinned" },
+      "expected_events": ["inventory_record_opened", "inventory_item_pinned"],
+      "nominal_actions": 2
+    },
+    {
+      "task_id": "inventory-04",
+      "app": "inventory",
+      "difficulty": "medium",
+      "instruction": "In Workshop Inventory, open Slate Tray, mark it for review, and save the review flag.",
+      "expect_text": ["Review flag saved for Slate Tray"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_item": "Slate Tray", "review_flag": "saved", "stage": "review_saved" },
+      "expected_events": ["inventory_record_opened", "inventory_review_marked", "inventory_review_saved"],
+      "nominal_actions": 3
+    },
+    {
+      "task_id": "inventory-05",
+      "app": "inventory",
+      "difficulty": "hard",
+      "instruction": "In Workshop Inventory, open Maple Desk, start a reservation draft, review the draft, and confirm the reservation locally.",
+      "expect_text": ["Reserved Maple Desk"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_item": "Maple Desk", "reservation": "confirmed", "stage": "reservation_confirmed" },
+      "expected_events": ["inventory_record_opened", "inventory_reservation_started", "inventory_reservation_reviewed", "inventory_reservation_confirmed"],
+      "nominal_actions": 4
+    },
+    {
+      "task_id": "travel-01",
+      "app": "travel",
+      "difficulty": "easy",
+      "instruction": "In Trail Travel Planner, switch the available visits to Calendar view.",
+      "expect_text": ["Calendar view active"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "view": "calendar", "stage": "overview" },
+      "expected_events": ["travel_view_changed"],
+      "nominal_actions": 1
+    },
+    {
+      "task_id": "travel-02",
+      "app": "travel",
+      "difficulty": "easy",
+      "instruction": "In Trail Travel Planner, sort available visits from lowest to highest price.",
+      "expect_text": ["Price Low order active"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "sort": "price_low", "stage": "overview" },
+      "expected_events": ["travel_sort_changed"],
+      "nominal_actions": 1
+    },
+    {
+      "task_id": "travel-03",
+      "app": "travel",
+      "difficulty": "medium",
+      "instruction": "In Trail Travel Planner, open Lake Trail and save that visit locally.",
+      "expect_text": ["Saved Lake Trail"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_visit": "Lake Trail", "saved_visit": "Lake Trail", "stage": "visit_saved" },
+      "expected_events": ["travel_record_opened", "travel_visit_saved"],
+      "nominal_actions": 2
+    },
+    {
+      "task_id": "travel-04",
+      "app": "travel",
+      "difficulty": "medium",
+      "instruction": "In Trail Travel Planner, open Hill Museum, choose Afternoon, and save the visit time.",
+      "expect_text": ["Afternoon saved for Hill Museum"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_visit": "Hill Museum", "visit_time": "afternoon", "stage": "time_saved" },
+      "expected_events": ["travel_record_opened", "travel_time_chosen", "travel_time_saved"],
+      "nominal_actions": 3
+    },
+    {
+      "task_id": "travel-05",
+      "app": "travel",
+      "difficulty": "hard",
+      "instruction": "In Trail Travel Planner, open Harbor Walk, start an itinerary, add the visit to the draft, and save the itinerary locally.",
+      "expect_text": ["Itinerary saved for Harbor Walk"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_visit": "Harbor Walk", "itinerary": "saved", "stage": "itinerary_saved" },
+      "expected_events": ["travel_record_opened", "travel_itinerary_started", "travel_itinerary_added", "travel_itinerary_saved"],
+      "nominal_actions": 4
+    },
+    {
+      "task_id": "board-01",
+      "app": "board",
+      "difficulty": "easy",
+      "instruction": "In Workshop Task Board, switch to Focus view.",
+      "expect_text": ["Focus view active"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "view": "focus", "stage": "overview" },
+      "expected_events": ["board_view_changed"],
+      "nominal_actions": 1
+    },
+    {
+      "task_id": "board-02",
+      "app": "board",
+      "difficulty": "easy",
+      "instruction": "In Workshop Task Board, apply the Open only filter.",
+      "expect_text": ["Showing open tasks"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "filter": "open", "stage": "overview" },
+      "expected_events": ["board_filter_changed"],
+      "nominal_actions": 1
+    },
+    {
+      "task_id": "board-03",
+      "app": "board",
+      "difficulty": "medium",
+      "instruction": "In Workshop Task Board, open Check printer and mark that card complete.",
+      "expect_text": ["Completed Check printer"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_card": "Check printer", "completed_card": "Check printer", "stage": "card_completed" },
+      "expected_events": ["board_record_opened", "board_card_completed"],
+      "nominal_actions": 2
+    },
+    {
+      "task_id": "board-04",
+      "app": "board",
+      "difficulty": "medium",
+      "instruction": "In Workshop Task Board, open Update maps, set it to high priority, and save the priority.",
+      "expect_text": ["High priority saved for Update maps"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_card": "Update maps", "priority": "high", "stage": "priority_saved" },
+      "expected_events": ["board_record_opened", "board_priority_set", "board_priority_saved"],
+      "nominal_actions": 3
+    },
+    {
+      "task_id": "board-05",
+      "app": "board",
+      "difficulty": "hard",
+      "instruction": "In Workshop Task Board, open Review labels, start the work, review it, and close the task.",
+      "expect_text": ["Closed Review labels"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_card": "Review labels", "work": "closed", "stage": "work_closed" },
+      "expected_events": ["board_record_opened", "board_work_started", "board_work_reviewed", "board_work_closed"],
+      "nominal_actions": 4
+    },
+    {
+      "task_id": "catalogue-01",
+      "app": "catalogue",
+      "difficulty": "easy",
+      "instruction": "In Gallery Catalogue, switch entries to List view.",
+      "expect_text": ["List view active"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "view": "list", "stage": "overview" },
+      "expected_events": ["catalogue_view_changed"],
+      "nominal_actions": 1
+    },
+    {
+      "task_id": "catalogue-02",
+      "app": "catalogue",
+      "difficulty": "easy",
+      "instruction": "In Gallery Catalogue, show only the featured works.",
+      "expect_text": ["Showing featured works"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "filter": "featured", "stage": "overview" },
+      "expected_events": ["catalogue_filter_changed"],
+      "nominal_actions": 1
+    },
+    {
+      "task_id": "catalogue-03",
+      "app": "catalogue",
+      "difficulty": "medium",
+      "instruction": "In Gallery Catalogue, open Amber Vase and add it to the shortlist.",
+      "expect_text": ["Shortlisted Amber Vase"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_entry": "Amber Vase", "shortlisted_entry": "Amber Vase", "stage": "entry_shortlisted" },
+      "expected_events": ["catalogue_record_opened", "catalogue_entry_shortlisted"],
+      "nominal_actions": 2
+    },
+    {
+      "task_id": "catalogue-04",
+      "app": "catalogue",
+      "difficulty": "medium",
+      "instruction": "In Gallery Catalogue, open Ivory Clock, flag it for cleanup, and save the flag.",
+      "expect_text": ["Cleanup flag saved for Ivory Clock"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_entry": "Ivory Clock", "cleanup_flag": "saved", "stage": "cleanup_saved" },
+      "expected_events": ["catalogue_record_opened", "catalogue_cleanup_marked", "catalogue_cleanup_saved"],
+      "nominal_actions": 3
+    },
+    {
+      "task_id": "catalogue-05",
+      "app": "catalogue",
+      "difficulty": "hard",
+      "instruction": "In Gallery Catalogue, open Indigo Frame, create a display draft, review it, and save the display locally.",
+      "expect_text": ["Display saved for Indigo Frame"],
+      "initial": { "variant": "overview" },
+      "expected_state": { "selected_entry": "Indigo Frame", "display": "saved", "stage": "display_saved" },
+      "expected_events": ["catalogue_record_opened", "catalogue_display_created", "catalogue_display_reviewed", "catalogue_display_saved"],
+      "nominal_actions": 4
+    }
+  ]
+}

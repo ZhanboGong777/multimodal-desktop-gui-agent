@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Week 7 Local Applications</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { font-family: Arial, sans-serif; color: #151b26; background: #f0f3f7; }
+    body { margin: 0; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 4px solid #102fbe; outline-offset: 4px; }
+    .masthead { background: var(--accent); color: #fff; padding: 23px max(28px, calc((100% - 1260px) / 2)); }
+    .masthead h1 { font-size: 33px; margin: 0; line-height: 1.2; }
+    .masthead p { font-size: 19px; margin: 7px 0 0; }
+    main { width: min(calc(100% - 56px), 1260px); margin: 24px auto; }
+    .status { margin: 0 0 20px; padding: 15px 19px; border: 2px solid #8593a5; border-radius: 8px; background: #fff; min-height: 59px; }
+    .status strong { font-size: 25px; line-height: 1.15; }
+    .status.changed { border-color: #18733e; background: #eefbf1; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+    .action { color: #111b2a; background: #fff; border: 2px solid #40516a; border-radius: 8px; padding: 14px 18px; min-height: 54px; font-size: 21px; font-weight: 700; }
+    .action:hover { background: #e8eef9; }
+    .action.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+    .action.primary:hover { filter: brightness(.82); }
+    .section { margin: 0 0 14px; font-size: 23px; line-height: 1.2; }
+    .items { display: grid; gap: 14px; }
+    .inventory .items, .board .items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .inventory.compact .items, .catalogue.rows .items, .travel .items { grid-template-columns: 1fr; }
+    .catalogue .items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .item { display: flex; flex-direction: column; align-items: start; gap: 13px; padding: 19px; border: 2px solid #97a4b6; border-radius: 9px; background: #fff; }
+    .item p { margin: 0; font-size: 19px; line-height: 1.2; }
+    .item .action { margin-top: auto; text-align: left; }
+    .travel .item, .inventory.compact .item, .catalogue.rows .item { flex-direction: row; align-items: center; justify-content: space-between; }
+    .travel .item { border-left: 9px solid var(--accent); }
+    .travel .item .action { margin: 0; min-width: 205px; }
+    .board .item { border-top: 9px solid var(--accent); }
+    .catalogue:not(.rows) .item { padding-top: 43px; }
+    .detail { background: #fff; border: 2px solid #8593a5; border-radius: 9px; padding: 24px; }
+    .detail h2 { font-size: 29px; margin: 0 0 10px; }
+    .detail p { font-size: 20px; margin: 0 0 20px; }
+    .detail .toolbar { margin-bottom: 0; }
+    .step-summary { display: flex; width: fit-content; gap: 12px; padding: 13px 16px; margin: 0 0 20px; border-radius: 6px; background: #eef1f7; font-weight: 700; }
+    @media (max-width: 660px) {
+      .masthead { padding: 17px 20px; }
+      main { width: calc(100% - 40px); margin-top: 16px; }
+      .inventory .items, .board .items, .catalogue .items { grid-template-columns: 1fr; }
+      .catalogue:not(.rows) .item { padding-top: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <h1 id="title">Local application</h1>
+    <p id="subtitle"></p>
+  </header>
+  <main id="app"></main>
+  <script>
+    'use strict';
+
+    const apps = {
+      inventory: {
+        title: 'Workshop Inventory', subtitle: 'Browse supplies and manage local reservations', accent: '#17476b',
+        heading: 'Stock records', initialStatus: 'Inventory overview', objectLabel: 'Stock record',
+        initial: { view: 'standard', filter: 'all', selected_item: null, pinned_item: null, review_flag: null, reservation: null, stage: 'overview' },
+        items: [
+          { name: 'Copper Lamp', detail: 'Lighting · Available', inStock: true },
+          { name: 'Slate Tray', detail: 'Storage · Out of stock', inStock: false },
+          { name: 'Maple Desk', detail: 'Furniture · Available', inStock: true },
+        ],
+      },
+      travel: {
+        title: 'Trail Travel Planner', subtitle: 'Organize offline visits and save a local itinerary', accent: '#355b35',
+        heading: 'Available visits', initialStatus: 'Travel overview', objectLabel: 'Visit record',
+        initial: { view: 'list', sort: 'recommended', selected_visit: null, saved_visit: null, visit_time: null, itinerary: null, stage: 'overview' },
+        items: [
+          { name: 'Lake Trail', detail: 'Lakeside walk · $30', cost: 30 },
+          { name: 'Hill Museum', detail: 'Indoor exhibition · $12', cost: 12 },
+          { name: 'Harbor Walk', detail: 'Waterfront tour · $20', cost: 20 },
+        ],
+      },
+      board: {
+        title: 'Workshop Task Board', subtitle: 'Track local maintenance work and close reviewed tasks', accent: '#573574',
+        heading: 'Board cards', initialStatus: 'Board overview', objectLabel: 'Task card',
+        initial: { view: 'board', filter: 'all', selected_card: null, completed_card: null, priority: null, work: null, stage: 'overview' },
+        items: [
+          { name: 'Check printer', detail: 'Open · Equipment', open: true },
+          { name: 'Update maps', detail: 'Open · Documentation', open: true },
+          { name: 'Review labels', detail: 'Open · Quality', open: true },
+          { name: 'File checklist', detail: 'Closed · Administration', open: false },
+        ],
+      },
+      catalogue: {
+        title: 'Gallery Catalogue', subtitle: 'Browse works, organize a shortlist, and save displays locally', accent: '#792d43',
+        heading: 'Catalogue entries', initialStatus: 'Catalogue overview', objectLabel: 'Catalogue record',
+        initial: { view: 'tiles', filter: 'all', selected_entry: null, shortlisted_entry: null, cleanup_flag: null, display: null, stage: 'overview' },
+        items: [
+          { name: 'Amber Vase', detail: 'Ceramics · Featured', featured: true },
+          { name: 'Ivory Clock', detail: 'Decorative arts · Standard', featured: false },
+          { name: 'Indigo Frame', detail: 'Framing · Featured', featured: true },
+        ],
+      },
+    };
+
+    const query = new URLSearchParams(location.search);
+    const requestedTask = query.get('task');
+    const taskApp = requestedTask?.match(/^(inventory|travel|board|catalogue)-0[1-5]$/)?.[1];
+    const app = query.get('app') ?? taskApp ?? 'inventory';
+    const variant = query.get('variant') ?? 'overview';
+    const config = Object.hasOwn(apps, app) ? apps[app] : null;
+    if (!config || variant !== 'overview' || (requestedTask !== null && (!taskApp || taskApp !== app))) {
+      document.getElementById('app').textContent = 'Unknown local application or initial variant';
+      throw new Error('Invalid fixture request');
+    }
+
+    const main = document.getElementById('app');
+    const state = { ...config.initial };
+    const events = [];
+    let status = config.initialStatus;
+    const copy = value => JSON.parse(JSON.stringify(value));
+    Object.defineProperty(window, 'week7Fixture', {
+      value: Object.freeze({ snapshot: () => copy({ app, variant, state, events }) }),
+    });
+    document.title = config.title;
+    document.documentElement.style.setProperty('--accent', config.accent);
+    document.getElementById('title').textContent = config.title;
+    document.getElementById('subtitle').textContent = config.subtitle;
+
+    const selectedKey = { inventory: 'selected_item', travel: 'selected_visit', board: 'selected_card', catalogue: 'selected_entry' }[app];
+    const selected = () => state[selectedKey];
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function apply(change, event, value, notice) {
+      Object.assign(state, change);
+      events.push({ seq: events.length + 1, event, value, stage: state.stage });
+      status = notice;
+      render();
+    }
+
+    function action(label, callback, primary = false) {
+      const button = element('button', label, primary ? 'action primary' : 'action');
+      button.type = 'button';
+      // Browser double-click delivery must not advance a newly rendered stage twice.
+      button.addEventListener('click', event => {
+        if (event.detail <= 1) callback();
+      });
+      return button;
+    }
+
+    function setOverview(control, value, event, notice) {
+      return () => apply({ [control]: value }, event, value, notice);
+    }
+
+    function overviewControls() {
+      switch (app) {
+        case 'inventory': return [
+          action('Compact view', setOverview('view', 'compact', 'inventory_view_changed', 'Compact view active')),
+          action('In Stock', setOverview('filter', 'in_stock', 'inventory_filter_changed', 'Showing In Stock')),
+        ];
+        case 'travel': return [
+          action('Calendar view', setOverview('view', 'calendar', 'travel_view_changed', 'Calendar view active')),
+          action('Price Low', setOverview('sort', 'price_low', 'travel_sort_changed', 'Price Low order active')),
+        ];
+        case 'board': return [
+          action('Focus view', setOverview('view', 'focus', 'board_view_changed', 'Focus view active')),
+          action('Open only', setOverview('filter', 'open', 'board_filter_changed', 'Showing open tasks')),
+        ];
+        default: return [
+          action('List view', setOverview('view', 'list', 'catalogue_view_changed', 'List view active')),
+          action('Show featured', setOverview('filter', 'featured', 'catalogue_filter_changed', 'Showing featured works')),
+        ];
+      }
+    }
+
+    function availableItems() {
+      let items = [...config.items];
+      if (state.filter === 'in_stock') items = items.filter(item => item.inStock);
+      if (state.filter === 'open' || state.view === 'focus') items = items.filter(item => item.open);
+      if (state.filter === 'featured') items = items.filter(item => item.featured);
+      if (state.sort === 'price_low') items.sort((left, right) => left.cost - right.cost);
+      return items;
+    }
+
+    function renderOverview() {
+      const controls = element('div', null, 'toolbar');
+      controls.append(...overviewControls());
+      main.append(controls, element('h2', state.view === 'calendar' ? 'Calendar schedule' : config.heading, 'section'));
+      const items = element('div', null, 'items');
+      for (const item of availableItems()) {
+        const row = element('article', null, 'item');
+        if (app === 'travel' && state.view === 'calendar') row.append(element('p', 'Scheduled visit'));
+        row.append(element('p', item.detail));
+        row.append(action(item.name, () => apply({ [selectedKey]: item.name, stage: 'detail' }, `${app}_record_opened`, item.name, `Opened ${item.name}`), true));
+        items.append(row);
+      }
+      main.append(items);
+    }
+
+    function step(label, stage, event, notice, changes = {}) {
+      return action(label, () => apply({ ...changes, stage }, event, selected(), notice), true);
+    }
+
+    function inventoryActions(item) {
+      switch (state.stage) {
+        case 'detail': return [
+          step('Pin item', 'pinned', 'inventory_item_pinned', `Pinned ${item}`, { pinned_item: item }),
+          step('Mark for review', 'review_pending', 'inventory_review_marked', 'Review flag pending', { review_flag: 'pending' }),
+          step('Start reservation', 'reservation_draft', 'inventory_reservation_started', 'Reservation draft ready', { reservation: 'draft' }),
+        ];
+        case 'review_pending': return [step('Save review flag', 'review_saved', 'inventory_review_saved', `Review flag saved for ${item}`, { review_flag: 'saved' })];
+        case 'reservation_draft': return [step('Review reservation', 'reservation_reviewed', 'inventory_reservation_reviewed', 'Reservation draft reviewed', { reservation: 'reviewed' })];
+        case 'reservation_reviewed': return [step('Confirm reservation', 'reservation_confirmed', 'inventory_reservation_confirmed', `Reserved ${item}`, { reservation: 'confirmed' })];
+        default: return [];
+      }
+    }
+
+    function travelActions(item) {
+      switch (state.stage) {
+        case 'detail': return [
+          step('Save visit', 'visit_saved', 'travel_visit_saved', `Saved ${item}`, { saved_visit: item }),
+          step('Afternoon', 'time_pending', 'travel_time_chosen', 'Afternoon selected', { visit_time: 'afternoon_pending' }),
+          step('Start itinerary', 'itinerary_draft', 'travel_itinerary_started', 'Itinerary draft ready', { itinerary: 'draft' }),
+        ];
+        case 'time_pending': return [step('Save time', 'time_saved', 'travel_time_saved', `Afternoon saved for ${item}`, { visit_time: 'afternoon' })];
+        case 'itinerary_draft': return [step('Add to itinerary', 'itinerary_staged', 'travel_itinerary_added', 'Visit added to draft', { itinerary: 'staged' })];
+        case 'itinerary_staged': return [step('Save itinerary', 'itinerary_saved', 'travel_itinerary_saved', `Itinerary saved for ${item}`, { itinerary: 'saved' })];
+        default: return [];
+      }
+    }
+
+    function boardActions(item) {
+      switch (state.stage) {
+        case 'detail': return [
+          step('Mark complete', 'card_completed', 'board_card_completed', `Completed ${item}`, { completed_card: item }),
+          step('Set high priority', 'priority_pending', 'board_priority_set', 'High priority pending', { priority: 'high_pending' }),
+          step('Start work', 'work_active', 'board_work_started', 'Work in progress', { work: 'active' }),
+        ];
+        case 'priority_pending': return [step('Save priority', 'priority_saved', 'board_priority_saved', `High priority saved for ${item}`, { priority: 'high' })];
+        case 'work_active': return [step('Review work', 'work_reviewed', 'board_work_reviewed', 'Work review complete', { work: 'reviewed' })];
+        case 'work_reviewed': return [step('Close task', 'work_closed', 'board_work_closed', `Closed ${item}`, { work: 'closed' })];
+        default: return [];
+      }
+    }
+
+    function catalogueActions(item) {
+      switch (state.stage) {
+        case 'detail': return [
+          step('Add to shortlist', 'entry_shortlisted', 'catalogue_entry_shortlisted', `Shortlisted ${item}`, { shortlisted_entry: item }),
+          step('Flag for cleanup', 'cleanup_pending', 'catalogue_cleanup_marked', 'Cleanup flag pending', { cleanup_flag: 'pending' }),
+          step('Create display draft', 'display_draft', 'catalogue_display_created', 'Display draft ready', { display: 'draft' }),
+        ];
+        case 'cleanup_pending': return [step('Save flag', 'cleanup_saved', 'catalogue_cleanup_saved', `Cleanup flag saved for ${item}`, { cleanup_flag: 'saved' })];
+        case 'display_draft': return [step('Review display', 'display_reviewed', 'catalogue_display_reviewed', 'Display draft reviewed', { display: 'reviewed' })];
+        case 'display_reviewed': return [step('Save display', 'display_saved', 'catalogue_display_saved', `Display saved for ${item}`, { display: 'saved' })];
+        default: return [];
+      }
+    }
+
+    function renderDetails() {
+      const item = selected();
+      const record = config.items.find(entry => entry.name === item);
+      const panel = element('section', null, 'detail');
+      panel.append(element('h2', item), element('p', record.detail));
+      const detailActions = { inventory: inventoryActions, travel: travelActions, board: boardActions, catalogue: catalogueActions }[app](item);
+      if (detailActions.length) {
+        const controls = element('div', null, 'toolbar');
+        controls.append(...detailActions);
+        panel.append(controls);
+      } else {
+        panel.append(element('p', 'The record has been updated locally.', 'step-summary'));
+      }
+      main.append(panel);
+    }
+
+    function render() {
+      main.className = [app, state.view === 'compact' ? 'compact' : '', app === 'catalogue' && state.view === 'list' ? 'rows' : ''].join(' ');
+      const banner = element('div', null, events.length ? 'status changed' : 'status');
+      banner.setAttribute('role', 'status');
+      banner.append(element('strong', status));
+      main.replaceChildren(banner);
+      if (state.stage === 'overview') renderOverview();
+      else renderDetails();
+    }
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+{
+  "schema_version": "week7.evaluation.summary.v1",
+  "raw_input": {
+    "path": "runs.jsonl",
+    "sha256": "c09a7dd72b79c565434b490adcee7381b47abdf9cab5bc2a8442f3b2419b155e",
+    "bytes": 31952,
+    "valid_runs": 40,
+    "blank_lines_skipped": 0
+  },
+  "definitions": {
+    "run_denominator": "All input rows, including success, failure and blocked; no row is excluded.",
+    "success_rate": "success_runs / attempted_runs; null for no runs",
+    "mean_elapsed_seconds": "Arithmetic mean over all rows, including failure and blocked; null for no runs",
+    "success_time_count": "Number of success rows with validated elapsed_seconds",
+    "mean_success_elapsed_seconds": "Arithmetic mean over success rows only; null for no successes",
+    "action_error_rate": "sum(action_errors) / sum(attempted_actions); null for zero attempted actions",
+    "error_category_counts": "Counts of every supplied category over all rows, including null; not inferred from action_errors",
+    "unique_run_key": [
+      "task_id",
+      "width",
+      "height"
+    ],
+    "additional_input_fields": "Ignored by metrics; remain in the SHA256-addressed original JSONL",
+    "csv_encoding": "UTF-8 without BOM",
+    "csv_null": "Empty scalar field; summary.json preserves JSON null. A literal empty category is distinguishable in JSON and raw JSONL."
+  },
+  "global": {
+    "attempted_runs": 40,
+    "success_runs": 11,
+    "failure_runs": 25,
+    "blocked_runs": 4,
+    "success_rate": 0.275,
+    "mean_elapsed_seconds": 90.41061985,
+    "success_time_count": 11,
+    "mean_success_elapsed_seconds": 26.854102363636365,
+    "attempted_actions": 18,
+    "action_errors": 0,
+    "action_error_rate": 0.0,
+    "error_category_counts": [
+      {
+        "error_category": null,
+        "count": 11
+      },
+      {
+        "error_category": "goal_incomplete",
+        "count": 2
+      },
+      {
+        "error_category": "planning_or_precondition",
+        "count": 27
+      }
+    ]
+  },
+  "grouped_metrics": [
+    {
+      "grouping": "app",
+      "group_value": "board",
+      "app": "board",
+      "attempted_runs": 10,
+      "success_runs": 4,
+      "failure_runs": 6,
+      "blocked_runs": 0,
+      "success_rate": 0.4,
+      "mean_elapsed_seconds": 87.526469,
+      "success_time_count": 4,
+      "mean_success_elapsed_seconds": 28.8641855,
+      "attempted_actions": 5,
+      "action_errors": 0,
+      "action_error_rate": 0.0,
+      "error_category_counts": [
+        {
+          "error_category": null,
+          "count": 4
+        },
+        {
+          "error_category": "goal_incomplete",
+          "count": 1
+        },
+        {
+          "error_category": "planning_or_precondition",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "grouping": "app",
+      "group_value": "catalogue",
+      "app": "catalogue",
+      "attempted_runs": 10,
+      "success_runs": 3,
+      "failure_runs": 7,
+      "blocked_runs": 0,
+      "success_rate": 0.3,
+      "mean_elapsed_seconds": 89.7194981,
+      "success_time_count": 3,
+      "mean_success_elapsed_seconds": 24.532074333333334,
+      "attempted_actions": 3,
+      "action_errors": 0,
+      "action_error_rate": 0.0,
+      "error_category_counts": [
+        {
+          "error_category": null,
+          "count": 3
+        },
+        {
+          "error_category": "planning_or_precondition",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "grouping": "app",
+      "group_value": "inventory",
+      "app": "inventory",
+      "attempted_runs": 10,
+      "success_runs": 1,
+      "failure_runs": 6,
+      "blocked_runs": 3,
+      "success_rate": 0.1,
+      "mean_elapsed_seconds": 100.2199912,
+      "success_time_count": 1,
+      "mean_success_elapsed_seconds": 28.455617,
+      "attempted_actions": 7,
+      "action_errors": 0,
+      "action_error_rate": 0.0,
+      "error_category_counts": [
+        {
+          "error_category": null,
+          "count": 1
+        },
+        {
+          "error_category": "goal_incomplete",
+          "count": 1
+        },
+        {
+          "error_category": "planning_or_precondition",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "grouping": "app",
+      "group_value": "travel",
+      "app": "travel",
+      "attempted_runs": 10,
+      "success_runs": 3,
+      "failure_runs": 6,
+      "blocked_runs": 1,
+      "success_rate": 0.3,
+      "mean_elapsed_seconds": 84.17652109999999,
+      "success_time_count": 3,
+      "mean_success_elapsed_seconds": 25.96218133333333,
+      "attempted_actions": 3,
+      "action_errors": 0,
+      "action_error_rate": 0.0,
+      "error_category_counts": [
+        {
+          "error_category": null,
+          "count": 3
+        },
+        {
+          "error_category": "planning_or_precondition",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "grouping": "resolution",
+      "group_value": "1024x768",
+      "width": 1024,
+      "height": 768,
+      "attempted_runs": 20,
+      "success_runs": 7,
+      "failure_runs": 11,
+      "blocked_runs": 2,
+      "success_rate": 0.35,
+      "mean_elapsed_seconds": 89.65862419999999,
+      "success_time_count": 7,
+      "mean_success_elapsed_seconds": 26.192920428571426,
+      "attempted_actions": 14,
+      "action_errors": 0,
+      "action_error_rate": 0.0,
+      "error_category_counts": [
+        {
+          "error_category": null,
+          "count": 7
+        },
+        {
+          "error_category": "goal_incomplete",
+          "count": 2
+        },
+        {
+          "error_category": "planning_or_precondition",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "grouping": "resolution",
+      "group_value": "1600x900",
+      "width": 1600,
+      "height": 900,
+      "attempted_runs": 20,
+      "success_runs": 4,
+      "failure_runs": 14,
+      "blocked_runs": 2,
+      "success_rate": 0.2,
+      "mean_elapsed_seconds": 91.16261550000002,
+      "success_time_count": 4,
+      "mean_success_elapsed_seconds": 28.01117075,
+      "attempted_actions": 4,
+      "action_errors": 0,
+      "action_error_rate": 0.0,
+      "error_category_counts": [
+        {
+          "error_category": null,
+          "count": 4
+        },
+        {
+          "error_category": "planning_or_precondition",
+          "count": 16
+        }
+      ]
+    },
+    {
+      "grouping": "difficulty",
+      "group_value": "easy",
+      "difficulty": "easy",
+      "attempted_runs": 16,
+      "success_runs": 11,
+      "failure_runs": 3,
+      "blocked_runs": 2,
+      "success_rate": 0.6875,
+      "mean_elapsed_seconds": 38.373237625,
+      "success_time_count": 11,
+      "mean_success_elapsed_seconds": 26.854102363636365,
+      "attempted_actions": 11,
+      "action_errors": 0,
+      "action_error_rate": 0.0,
+      "error_category_counts": [
+        {
+          "error_category": null,
+          "count": 11
+        },
+        {
+          "error_category": "planning_or_precondition",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "grouping": "difficulty",
+      "group_value": "hard",
+      "difficulty": "hard",
+      "attempted_runs": 8,
+      "success_runs": 0,
+      "failure_runs": 6,
+      "blocked_runs": 2,
+      "success_rate": 0.0,
+      "mean_elapsed_seconds": 52.868263625000004,
+      "success_time_count": 0,
+      "mean_success_elapsed_seconds": null,
+      "attempted_actions": 6,
+      "action_errors": 0,
+      "action_error_rate": 0.0,
+      "error_category_counts": [
+        {
+          "error_category": "goal_incomplete",
+          "count": 1
+        },
+        {
+          "error_category": "planning_or_precondition",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "grouping": "difficulty",
+      "group_value": "medium",
+      "difficulty": "medium",
+      "attempted_runs": 16,
+      "success_runs": 0,
+      "failure_runs": 16,
+      "blocked_runs": 0,
+      "success_rate": 0.0,
+      "mean_elapsed_seconds": 161.2191801875,
+      "success_time_count": 0,
+      "mean_success_elapsed_seconds": null,
+      "attempted_actions": 1,
+      "action_errors": 0,
+      "action_error_rate": 0.0,
+      "error_category_counts": [
+        {
+          "error_category": "goal_incomplete",
+          "count": 1
+        },
+        {
+          "error_category": "planning_or_precondition",
+          "count": 15
+        }
+      ]
+    }
+  ]
+}
