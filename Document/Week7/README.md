@@ -38,7 +38,7 @@ python scripts/week7_render_report.py ./Document/Week7/Week7_系统全面评估�
 
 ## 评估报告和数据
 
-提交版包含正式评测和复测附录，可下载 [PDF](Week7_系统全面评估报告_修订版.pdf) 或 [Word](Week7_系统全面评估报告_修订版.docx)。
+提交版包含正式评测和复测附录，可下载 [PDF](Week7_实验报告.pdf) 或 [Word](Week7_实验报告.docx)。
 
 - [系统全面评估报告 PDF](Week7_系统全面评估报告.pdf) · [Word](Week7_系统全面评估报告.docx) · [Markdown](Week7_系统全面评估报告.md)
 - [20 项任务清单](tasks.json) · [40 次逐条记录](results/runs.csv) · [分组指标](results/grouped_metrics.csv) · [独立审计](results/audit.json)
