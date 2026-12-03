@@ -2,6 +2,8 @@
 
 系统版本为 `2.1.0`，分支为 `codex/week6-full-requirements`。同一286份源码已通过正常与故障恢复两组受控窗口验收。完整回归3803项通过，pytest 664.89秒，pytest与Ruff实际退出码均为0。实际过程和限制见报告及原始记录。
 
+提交版可下载 [PDF](Week6_实验报告_提交版.pdf) 或 [Word](Week6_实验报告_提交版.docx)。此前的 [完整验收版](Week6_实验报告_完整验收版.pdf) 保留逐次排查和历史对照。
+
 ## 任务分解与执行
 
 自然语言 CLI 默认使用 `semantic_subtasks`，协议为 `week6.semantic_subtasks.v6`。用户提供完整任务和最终文字规则；高层模型生成至少两个有顺序、含义不同的目标。程序保留原生指令与条件，不在本地补写实验室步骤。Python API 默认仍为 `observed_departure`，使用新路径时须显式传入 `protocol_mode="semantic_subtasks"`。
