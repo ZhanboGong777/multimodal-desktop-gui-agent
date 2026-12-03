@@ -43,3 +43,5 @@ python scripts/week7_render_report.py ./Document/Week7/Week7_系统全面评估�
 - [应用和视口的成功率及执行器错误率](results/charts/outcomes_by_app_viewport.png) · [难度和视口的平均耗时](results/charts/elapsed_by_difficulty_viewport.png)
 
 40 次正式运行通过 11 次，失败 25 次，阻断 4 次。全部通过项均为单步任务。独立审计复核了 40 次运行和 351 张截图。实际 Edge 的固定操作路径检查在两种视口各完成 20 项任务，单独验证了应用状态和评分条件。
+
+[重复评测与改进试验](Retest/README.md) 记录了四项任务的两轮对照及候选配置。

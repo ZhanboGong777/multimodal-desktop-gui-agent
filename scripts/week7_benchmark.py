@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 import urllib.request
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from queue import Empty, Queue
@@ -520,6 +520,9 @@ def main():
     parser.add_argument("--task-id", action="append")
     parser.add_argument("--width", type=int, choices=[size[0] for size in SIZES])
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--retest-candidate", action="store_true", help="Apply the opt-in Week 7 retest settings"
+    )
     args = parser.parse_args()
     tasks = [t for t in load_suite() if not args.task_id or t["task_id"] in args.task_id]
     if not tasks or args.task_id and set(args.task_id) != {t["task_id"] for t in tasks}:
@@ -543,6 +546,13 @@ def main():
             ROOT / "scripts/week7_browser_bridge.cjs",
         }
     )
+    if args.retest_candidate:
+        from week7_retest_ocr import enhanced_screen_ocr
+        from week7_retest_semantic import strengthened_semantic_contract
+
+        source_paths.extend(
+            ROOT / "scripts" / f"week7_retest_{name}.py" for name in ("ocr", "semantic")
+        )
     pins = {p.relative_to(ROOT).as_posix(): sha(p) for p in source_paths}
     contract = {
         "model": model_identity(),
@@ -555,7 +565,13 @@ def main():
         "node": str(args.node.resolve()),
         "playwright": str(args.playwright.resolve()),
     }
-    with campaign_lock(out / "active.lock"):
+    if args.retest_candidate:
+        contract["retest_strategy"] = "ocr-and-predicate-schema-v1"
+    with campaign_lock(out / "active.lock"), ExitStack() as patches:
+        ocr_stats = None
+        if args.retest_candidate:
+            ocr_stats = patches.enter_context(enhanced_screen_ocr())
+            patches.enter_context(strengthened_semantic_contract())
         if args.resume:
             if (
                 json.loads((out / "campaign.json").read_bytes()) != contract
@@ -593,6 +609,8 @@ def main():
                 bridge_exit = bridge.close()
         if bridge_exit != 0 or any(sha(ROOT / path) != digest for path, digest in pins.items()):
             raise RuntimeError("browser exit or source integrity check failed")
+        if ocr_stats is not None:
+            dump(out / "retest_ocr.json", {"invocation_only": args.resume, **ocr_stats})
         with (out / "runs.jsonl").open("x", encoding="utf-8", newline="\n") as stream:
             for row in rows:
                 stream.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")

@@ -1,0 +1,108 @@
+{
+  "scope": "post-hoc hard-task repeats, same candidate OCR and hard budgets, existing rolling_actions mode",
+  "audited_runs": 2,
+  "successes": 0,
+  "mean_elapsed_seconds": 114.05013749999999,
+  "repeats": [
+    {
+      "repeat": 1,
+      "receipt_sha256": "367b368eed5795ca23f3a5b1b1726c27bbd470338a6d3da65fc4958f6a8401d5",
+      "launcher_sha256": "6d63b5881353e518627c216f3d0fbe9cc7ce3ef91f8999f88bf676d73acb47e3",
+      "runs_sha256": "83eb6551b9bbe2b247a36671678aa27347794aadb395e23c5fe34e42b245b2e7",
+      "case": {
+        "key": "travel-05:1600x900",
+        "case_directory": "travel-05_1600x900_a01",
+        "status": "failure",
+        "elapsed_seconds": 147.032257,
+        "error_category": "goal_incomplete",
+        "observations_with_errors": 0,
+        "png_headers_checked": 12,
+        "task_id": "travel-05",
+        "app": "travel",
+        "difficulty": "hard",
+        "width": 1600,
+        "height": 900,
+        "protocol": "rolling_actions",
+        "runtime_status": "failed",
+        "runtime_error": "subgoal did not finish with the required task verification",
+        "caller_final_ok": false,
+        "oracle_state_ok": false,
+        "oracle_event_order_ok": false,
+        "accounting_complete": true,
+        "unconfirmed_actions": 0,
+        "planning_calls": 3,
+        "model_requests": 3,
+        "attempted_actions": 2,
+        "action_errors": 0,
+        "successful_input_actions": 2,
+        "browser_version": "158.0.4370.45"
+      },
+      "comparison": "bounded ROI OCR with existing rolling_actions; hard semantic path unused",
+      "actual_state": {
+        "view": "list",
+        "sort": "recommended",
+        "selected_visit": "Harbor Walk",
+        "saved_visit": null,
+        "visit_time": null,
+        "itinerary": "draft",
+        "stage": "itinerary_draft"
+      },
+      "events": [
+        "travel_record_opened",
+        "travel_itinerary_started"
+      ],
+      "provider_request_errors": [
+        "ModelError: APITimeoutError: Request timed out."
+      ]
+    },
+    {
+      "repeat": 2,
+      "receipt_sha256": "8789447a65ca6f974a98d3ab854779b142055991debf3dad3e2b714a6ea56f98",
+      "launcher_sha256": "6d63b5881353e518627c216f3d0fbe9cc7ce3ef91f8999f88bf676d73acb47e3",
+      "runs_sha256": "90bd2484befeceb77c096c5c2f5e05c422216a4df4c5fad01653494d7b2b536c",
+      "case": {
+        "key": "travel-05:1600x900",
+        "case_directory": "travel-05_1600x900_a01",
+        "status": "failure",
+        "elapsed_seconds": 81.068018,
+        "error_category": "goal_incomplete",
+        "observations_with_errors": 0,
+        "png_headers_checked": 12,
+        "task_id": "travel-05",
+        "app": "travel",
+        "difficulty": "hard",
+        "width": 1600,
+        "height": 900,
+        "protocol": "rolling_actions",
+        "runtime_status": "failed",
+        "runtime_error": "subgoal did not finish with the required task verification",
+        "caller_final_ok": false,
+        "oracle_state_ok": false,
+        "oracle_event_order_ok": false,
+        "accounting_complete": true,
+        "unconfirmed_actions": 0,
+        "planning_calls": 3,
+        "model_requests": 3,
+        "attempted_actions": 2,
+        "action_errors": 0,
+        "successful_input_actions": 2,
+        "browser_version": "158.0.4370.45"
+      },
+      "comparison": "bounded ROI OCR with existing rolling_actions; hard semantic path unused",
+      "actual_state": {
+        "view": "list",
+        "sort": "recommended",
+        "selected_visit": "Harbor Walk",
+        "saved_visit": null,
+        "visit_time": null,
+        "itinerary": "draft",
+        "stage": "itinerary_draft"
+      },
+      "events": [
+        "travel_record_opened",
+        "travel_itinerary_started"
+      ],
+      "provider_request_errors": []
+    }
+  ]
+}
