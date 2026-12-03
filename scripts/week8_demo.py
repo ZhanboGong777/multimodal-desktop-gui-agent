@@ -7,20 +7,31 @@ import json
 import subprocess
 import sys
 import webbrowser
+import zlib
 from datetime import UTC, datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from week7_audit import count_receipts, digest, evidence_path, path_in, read_object, state_matches
+from week7_audit import (
+    count_receipts,
+    digest,
+    evidence_path,
+    path_in,
+    png_size,
+    read_object,
+    state_matches,
+)
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
 DEFAULT_TASK = "board-01"
-CASE_SUFFIX = "_1024x768_a01"
+DEMO_SIZE = (1024, 768)
+CASE_SUFFIX = f"_{DEMO_SIZE[0]}x{DEMO_SIZE[1]}_a01"
+MAX_FRAME_BYTES = 8 * 1024 * 1024
 CASE = DEFAULT_TASK + CASE_SUFFIX
 SCENARIOS = {
     DEFAULT_TASK: {
@@ -52,6 +63,15 @@ SCENARIOS = {
             )
         ],
     },
+}
+EVENT_LABELS = {
+    "board_view_changed": "切换到专注视图",
+    "catalogue_record_opened": "打开 {value}",
+    "catalogue_entry_shortlisted": "将 {value} 加入候选名单",
+    "travel_record_opened": "打开 {value}",
+    "travel_itinerary_started": "为 {value} 建立行程草稿",
+    "travel_itinerary_added": "把 {value} 加入行程",
+    "travel_itinerary_saved": "保存 {value} 行程",
 }
 PHASES = {
     "observing": "observing",
@@ -92,26 +112,79 @@ def recorded_steps(path):
         return []
 
 
-def frame_paths(case, evidence):
-    if evidence.get("observations"):
-        first, last = evidence["observations"][0], evidence["observations"][-1]
-        try:
-            paths = {
-                "before": evidence_path(case, first["image"]),
-                "after": evidence_path(case, last["image"]),
-            }
-            return {key: path for key, path in paths.items() if path.suffix == ".png"}
-        except (KeyError, OSError, TypeError, ValueError):
-            return {}
-    initial = sorted((case / "runtime/initial_observation").glob("week7_frame_*.png"))
+def valid_frame(path):
+    """Check a fully written PNG and reject frames with a wrong viewport or broken chunks."""
+    if (
+        path.suffix != ".png"
+        or path.stat().st_size > MAX_FRAME_BYTES
+        or png_size(path) != DEMO_SIZE
+    ):
+        return False
+    data = path.read_bytes()
+    offset = 8
+    has_image_data = False
+    while offset + 12 <= len(data):
+        length = int.from_bytes(data[offset : offset + 4], "big")
+        end = offset + length + 12
+        if end > len(data):
+            return False
+        chunk = data[offset + 4 : end - 4]
+        if zlib.crc32(chunk) != int.from_bytes(data[end - 4 : end], "big"):
+            return False
+        kind = chunk[:4]
+        if kind == b"IDAT" and length:
+            has_image_data = True
+        if kind == b"IEND":
+            return has_image_data and length == 0 and end == len(data)
+        offset = end
+    return False
+
+
+def frame_paths(case, evidence, *, live=False):
+    paths = {}
+    if observations := evidence.get("observations"):
+        for slot, item in (("before", observations[0]), ("after", observations[-1])):
+            try:
+                path = evidence_path(case, item["image"])
+                if valid_frame(path):
+                    paths[slot] = path
+            except (KeyError, OSError, TypeError, ValueError):
+                continue
+        return paths
+
+    runtime = case / "runtime"
+    initial = sorted((runtime / "initial_observation").glob("week7_frame_*.png"))
     if not initial:
-        initial = sorted((case / "runtime/stage_observations").glob("week7_frame_*.png"))
+        initial = sorted((runtime / "stage_observations").glob("week7_frame_*.png"))
     if initial:
         try:
-            return {"before": path_in(case, initial[0])}
+            first = path_in(case, initial[0])
+            if valid_frame(first):
+                paths["before"] = first
         except (OSError, ValueError):
             pass
-    return {}
+    if live:
+        candidates = sorted(
+            runtime.rglob("week7_frame_*.png"), key=lambda path: path.name, reverse=True
+        )
+        for candidate in candidates:
+            try:
+                path = path_in(case, candidate)
+                if valid_frame(path):
+                    paths["current"] = path
+                    break
+            except (OSError, ValueError):
+                continue
+    return paths
+
+
+def distinct_proof_frames(paths):
+    if paths.keys() != {"before", "after"} or paths["before"] == paths["after"]:
+        return False
+    try:
+        return digest(paths["before"]) != digest(paths["after"])
+    except OSError:
+        return False
 
 
 def closeout_matches(directory, row):
@@ -139,11 +212,14 @@ def outcome_checks(case, row, evidence):
         before = initial["app_snapshot"]
         task_id = task["task_id"]
         scenario = SCENARIOS[task_id]
+        browser = initial["browser"]
         same_app = (
-            case.name == task_id + CASE_SUFFIX
-            and snapshot["app"] == before["app"] == scenario["app"]
+            case.name == row["case_directory"] == task_id + CASE_SUFFIX
+            and task_id == row["task_id"]
+            and snapshot["app"] == before["app"] == task["app"] == row["app"] == scenario["app"]
+            and (row["width"], row["height"]) == (browser["width"], browser["height"]) == DEMO_SIZE
         )
-        screen = row["caller_final_ok"] is evidence["caller_final_ok"] is True
+        screen = same_app and row["caller_final_ok"] is evidence["caller_final_ok"] is True
         app = (
             same_app
             and not state_matches(before["state"], task["expected_state"])
@@ -245,8 +321,9 @@ class Presenter:
             "target": None,
             "progress": None,
             "event": None,
+            "event_timeline": [],
             "error": None,
-            "frames": dict.fromkeys(("before", "after")),
+            "frames": dict.fromkeys(("before", "current", "after")),
             "checks": dict.fromkeys(("screen", "application", "event")),
             "headed": self.headed,
             "run_id": None,
@@ -289,14 +366,17 @@ class Presenter:
             elif status.get("planning_pass"):
                 phase = "executing"
         screen, app, event_ok = outcome_checks(case, row, evidence)
-        paths = frame_paths(case, evidence)
         completed = bool(self.replay or exit_code is not None)
+        paths = frame_paths(case, evidence, live=not completed)
+        proof_frames = completed and distinct_proof_frames(paths)
+        if completed and not proof_frames and screen is True:
+            screen = False
         error = None
         if completed:
             passed = (
                 exit_code in (None, 0)
                 and row.get("status") == "success"
-                and paths.keys() == {"before", "after"}
+                and proof_frames
                 and screen
                 and app
                 and event_ok
@@ -308,14 +388,19 @@ class Presenter:
             )
             phase = "succeeded" if passed else "failed"
             if not passed:
-                error = FAILURES.get(
-                    row.get("error_category"), "演示未能完成核验。请查看本次运行日志和回执。"
-                )
+                if row.get("status") == "success" and not proof_frames:
+                    error = "操作前后截图缺失、损坏、尺寸不符或重复，无法核验画面。"
+                else:
+                    error = FAILURES.get(
+                        row.get("error_category"), "演示未能完成核验。请查看本次运行日志和回执。"
+                    )
         elif row:
             phase = "verifying"
-        frame_urls = dict.fromkeys(("before", "after"))
+        frame_urls = dict.fromkeys(("before", "current", "after"))
         for key, path in paths.items():
             frame_urls[key] = f"api/frame/{key}?v={path.stat().st_mtime_ns}"
+            if key == "current":
+                frame_urls[key] += f"&run={self.run_dir.name}"
         elapsed = row.get("elapsed_seconds")
         if elapsed is None:
             started = next(
@@ -337,6 +422,16 @@ class Presenter:
             )
         events = (evidence.get("application") or {}).get("events") or []
         event = events[-1].get("event") if events else None
+        event_timeline = [
+            {
+                "event": item["event"],
+                "label": EVENT_LABELS.get(item["event"], item["event"]).format(
+                    value=item.get("value", "")
+                ),
+            }
+            for item in events
+            if isinstance(item, dict) and item.get("event") in EVENT_LABELS
+        ]
         progress = None
         if self.task_id != DEFAULT_TASK:
             attempts = recorded_steps(runtime / "staged_attempts.jsonl")
@@ -357,6 +452,7 @@ class Presenter:
             target=target,
             progress=progress,
             event=event,
+            event_timeline=event_timeline,
             error=error,
             frames=frame_urls,
             checks={"screen": screen, "application": app, "event": event_ok},
@@ -415,11 +511,26 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/state":
             state, _ = self.server.presenter.snapshot()
             self.reply_json(HTTPStatus.OK, state)
-        elif urlsplit(self.path).path in {"/api/frame/before", "/api/frame/after"}:
-            frame = urlsplit(self.path).path.rsplit("/", 1)[-1]
+        elif urlsplit(self.path).path in {
+            "/api/frame/before",
+            "/api/frame/current",
+            "/api/frame/after",
+        }:
+            url = urlsplit(self.path)
+            frame = url.path.rsplit("/", 1)[-1]
             state, frames = self.server.presenter.snapshot()
-            if state["frames"].get(frame) == self.path.removeprefix("/"):
-                self.reply(HTTPStatus.OK, frames[frame].read_bytes(), "image/png")
+            current_same_run = frame == "current" and parse_qs(url.query).get("run") == [
+                state["run_id"]
+            ]
+            if frame in frames and (
+                current_same_run or state["frames"].get(frame) == self.path.removeprefix("/")
+            ):
+                try:
+                    data = frames[frame].read_bytes()
+                except OSError:
+                    self.send_error(HTTPStatus.NOT_FOUND)
+                else:
+                    self.reply(HTTPStatus.OK, data, "image/png")
             else:
                 self.send_error(HTTPStatus.NOT_FOUND)
         else:

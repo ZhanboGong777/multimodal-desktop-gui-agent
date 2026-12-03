@@ -14,7 +14,7 @@ passed 11 of 40 attempts. The [paired retest](Document/Week7/Retest/README.md)
 evaluates opt-in OCR and planning changes on four selected tasks. The controlled
 Windows desktop acceptance records are in [Week 6](Document/Week6/README.md).
 
-Current test collection and lint: `3846 tests, ruff clean`.
+Current test collection and lint: `3851 tests, ruff clean`.
 
 ### Week 6 system v2.1.0
 

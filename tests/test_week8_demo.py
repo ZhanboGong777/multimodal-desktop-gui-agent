@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from PIL import Image
 
 
 @pytest.fixture
@@ -27,9 +28,14 @@ def sample(demo, directory):
     runtime.mkdir(parents=True)
     before = runtime / "screen_before.png"
     after = runtime / "screen_after.png"
-    before.write_bytes(b"before")
-    after.write_bytes(b"after")
+    Image.new("RGB", demo.DEMO_SIZE, "white").save(before)
+    Image.new("RGB", demo.DEMO_SIZE, "black").save(after)
     row = {
+        "task_id": "board-01",
+        "app": "board",
+        "case_directory": case.name,
+        "width": demo.DEMO_SIZE[0],
+        "height": demo.DEMO_SIZE[1],
         "status": "success",
         "caller_final_ok": True,
         "oracle_state_ok": True,
@@ -60,8 +66,8 @@ def sample(demo, directory):
     write(
         case / "initial.json",
         {
-            "task": {"task_id": "board-01", "expected_state": {"view": "focus"}},
-            "browser": {"headless": False},
+            "task": {"task_id": "board-01", "app": "board", "expected_state": {"view": "focus"}},
+            "browser": {"headless": False, "width": demo.DEMO_SIZE[0], "height": demo.DEMO_SIZE[1]},
             "app_snapshot": {"app": "board", "state": {"view": "board"}, "events": []},
         },
     )
@@ -88,11 +94,24 @@ def test_replay_surfaces_relocated_frames_from_the_same_case(presenter_module, t
     assert state["headed"] is True and state["can_start"] is False
     assert state["checks"] == {"screen": True, "application": True, "event": True}
     assert state["confirmed_actions"] == 1 and state["event"] == "board_view_changed"
+    assert state["event_timeline"] == [{"event": "board_view_changed", "label": "切换到专注视图"}]
+    assert state["frames"]["current"] is None
     assert state["frames"]["after"].startswith("api/frame/after?v=")
     assert frames["after"] == case / "runtime/screen_after.png"
 
 
-@pytest.mark.parametrize("fault", ["event", "receipt", "outside_frame"])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "event",
+        "receipt",
+        "outside_frame",
+        "truncated_png",
+        "wrong_dimensions",
+        "reused_frame",
+        "other_task_row",
+    ],
+)
 def test_independent_proof_and_frame_boundaries(presenter_module, tmp_path, fault):
     demo = presenter_module
     case, evidence = sample(demo, tmp_path)
@@ -100,13 +119,34 @@ def test_independent_proof_and_frame_boundaries(presenter_module, tmp_path, faul
         evidence["application"]["events"][0]["value"] = "board"
     elif fault == "receipt":
         write(tmp_path / "receipt.json", {})
-    else:
+    elif fault == "outside_frame":
         evidence["observations"][-1]["image"] = f"C:/old/{case.name}/runtime/../../other.png"
+    elif fault == "truncated_png":
+        frame = case / "runtime/screen_after.png"
+        frame.write_bytes(frame.read_bytes()[:-4])
+    elif fault == "wrong_dimensions":
+        Image.new("RGB", (10, 10)).save(case / "runtime/screen_after.png")
+    elif fault == "reused_frame":
+        (case / "runtime/screen_after.png").write_bytes(
+            (case / "runtime/screen_before.png").read_bytes()
+        )
+    elif fault == "other_task_row":
+        row = demo.read_object(case / "row.json")
+        row.update(
+            task_id="inventory-01", app="inventory", case_directory="inventory-01_1024x768_a01"
+        )
+        write(case / "row.json", row)
+        write(tmp_path / "runs.jsonl", row)
+        receipt = demo.read_object(tmp_path / "receipt.json")
+        receipt["runs_sha256"] = demo.digest(tmp_path / "runs.jsonl")
+        write(tmp_path / "receipt.json", receipt)
     write(case / "evidence.json", evidence)
     state, frames = demo.Presenter(tmp_path, replay=case).snapshot()
     assert state["phase"] == "failed" and state["error"]
-    if fault == "outside_frame":
+    if fault in {"outside_frame", "truncated_png", "wrong_dimensions"}:
         assert state["frames"]["after"] is None and "after" not in frames
+    if fault in {"reused_frame", "other_task_row"}:
+        assert state["checks"]["screen"] is False
 
 
 def test_child_monitor_reports_planning_without_counting_an_input_budget(
@@ -190,3 +230,28 @@ def test_new_scenarios_only_launch_bounded_fixture_runner(
     assert state["task"]["id"] == task_id and state["phase"] == "starting"
     assert len(launched) == 1 and "--staged-recovery" in launched[0]
     assert launched[0][launched[0].index("--task-id") + 1] == task_id
+
+
+def test_live_preview_uses_the_latest_complete_stage_frame(presenter_module, tmp_path):
+    demo = presenter_module
+    presenter = demo.Presenter(tmp_path)
+    presenter.task_id = "catalogue-03"
+    presenter.run_dir = tmp_path
+    presenter.process = SimpleNamespace(poll=lambda: None)
+    root = tmp_path / (presenter.task_id + demo.CASE_SUFFIX) / "runtime"
+    checkpoints = root / "stage_observations"
+    child = root / "phase_02_attempt_01"
+    checkpoints.mkdir(parents=True)
+    child.mkdir()
+    first = checkpoints / "week7_frame_0001.png"
+    latest = checkpoints / "week7_frame_0005.png"
+    partial = child / "week7_frame_0006.png"
+    Image.new("RGB", demo.DEMO_SIZE, "white").save(first)
+    Image.new("RGB", demo.DEMO_SIZE, "black").save(latest)
+    partial.write_bytes(latest.read_bytes()[:-4])
+    state, frames = presenter.snapshot()
+    assert state["frames"]["current"].startswith("api/frame/current?v=")
+    assert state["frames"]["after"] is None
+    assert frames == {"before": first, "current": latest}
+    Image.new("RGB", demo.DEMO_SIZE, "green").save(partial)
+    assert presenter.snapshot()[1]["current"] == partial

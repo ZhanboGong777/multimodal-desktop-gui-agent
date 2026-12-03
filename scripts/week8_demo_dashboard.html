@@ -90,7 +90,7 @@
     .stage[data-state="failed"] { color: var(--error); font-weight: 700; }
     .stage[data-state="failed"] .stage-dot { color: var(--error); background: var(--error-bg); border-color: #e2b1ac; }
     .details { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
-    .details > div { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 6px; margin-top: 5px; font-size: 12px; }
+    .details > div { display: grid; grid-template-columns: 78px minmax(0, 1fr); column-gap: 6px; margin-top: 5px; font-size: 12px; }
     .details dt { color: var(--muted); }
     .details dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
     .evidence { min-width: 0; display: grid; gap: 15px; }
@@ -107,8 +107,14 @@
     .check-status[data-kind="passed"] { background: var(--green-soft); color: var(--green-dark); }
     .check-status[data-kind="failed"] { background: var(--error-bg); color: var(--error); }
     .check-status { padding: 3px 8px; }
-    .journal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 8px; margin-top: 13px; color: var(--muted); font-size: 13px; }
-    .journal code { color: var(--ink); overflow-wrap: anywhere; font-size: 12px; }
+    .journal { margin-top: 14px; color: var(--muted); font-size: 13px; }
+    .journal h3 { font-size: 13px; color: var(--ink); }
+    .journal code { color: var(--muted); overflow-wrap: anywhere; font-size: 11px; }
+    .event-timeline { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style-position: inside; }
+    .event-timeline li { min-width: 0; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; }
+    .event-timeline span { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+    .event-timeline code { display: block; }
+    #event { display: inline-block; margin-top: 5px; }
     .notice { margin: 0 0 14px; border-radius: 8px; padding: 10px 13px; overflow-wrap: anywhere; color: var(--attention); background: var(--attention-bg); }
     .notice[data-kind="terminal"] { color: var(--error); background: var(--error-bg); }
     .footer { padding: 15px 0 11px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
@@ -176,13 +182,13 @@
           <li class="stage"><span class="stage-dot" aria-hidden="true"></span>屏幕感知</li>
           <li class="stage"><span class="stage-dot" aria-hidden="true"></span>模型规划</li>
           <li class="stage"><span class="stage-dot" aria-hidden="true"></span>动作执行</li>
-          <li class="stage"><span class="stage-dot" aria-hidden="true"></span>结果验证</li>
+          <li class="stage"><span class="stage-dot" aria-hidden="true"></span><span id="verification-step-label">结果验证</span></li>
         </ol>
         <dl class="details">
           <div><dt>本地模型</dt><dd id="model">—</dd></div>
-          <div><dt>动作目标</dt><dd id="target">—</dd></div>
+          <div><dt>最近执行目标</dt><dd id="target">—</dd></div>
           <div><dt>执行器</dt><dd>项目 · Edge 页面</dd></div>
-          <div id="stage-progress" hidden><dt>阶段确认</dt><dd id="stage-progress-value"></dd></div>
+          <div id="stage-progress" hidden><dt>阶段核对</dt><dd id="stage-progress-value"></dd></div>
         </dl>
       </section>
       <div class="evidence">
@@ -197,7 +203,7 @@
               </div>
             </figure>
             <figure class="frame">
-              <figcaption>操作后</figcaption>
+              <figcaption id="after-caption">操作后</figcaption>
               <div class="preview">
                 <p id="after-note" class="frame-note">等待终态截图</p>
                 <img id="after-image" alt="任务操作后的真实截图" hidden>
@@ -212,7 +218,11 @@
             <li><span class="check-label">应用状态</span><span id="application-check" class="check-status">待验证</span></li>
             <li><span class="check-label">事件顺序</span><span id="event-check" class="check-status">待验证</span></li>
           </ul>
-          <p id="journal" class="journal" hidden>应用事件 <code id="event"></code></p>
+          <div id="journal" class="journal" hidden>
+            <h3>应用事件</h3>
+            <ol id="event-timeline" class="event-timeline" hidden></ol>
+            <code id="event"></code>
+          </div>
         </section>
       </div>
     </div>
@@ -250,6 +260,7 @@
     let lastStage = -1;
     let lastAnnouncement = "";
     let scenarioOptionsKey = "";
+    let timelineKey = "";
 
     function present(value) {
       return typeof value === "string" && value.trim() ? value.trim() : "";
@@ -274,20 +285,24 @@
       }
     }
 
-    function renderFrame(slot, value, phase) {
+    function renderFrame(slot, value, phase, sourceSlot = slot) {
       const frame = frames[slot];
-      const url = frameURL(value, slot);
+      const url = frameURL(value, sourceSlot);
       if (!url) {
         frame.image.removeAttribute("src");
         frame.image.hidden = true;
         frame.note.hidden = false;
-        frame.note.textContent = phase === "failed" || phase === "succeeded" ? "此轮暂无截图" : frame.fallback;
+        frame.note.textContent = phase === "failed" || phase === "succeeded"
+          ? "此轮暂无截图" : sourceSlot === "current" ? "等待当前画面" : frame.fallback;
         return;
       }
       if (frame.image.getAttribute("src") === url) return;
-      frame.note.textContent = "正在加载截图";
-      frame.note.hidden = false;
-      frame.image.hidden = true;
+      if (frame.image.hidden || frame.image.dataset.source !== sourceSlot) {
+        frame.note.textContent = "正在加载截图";
+        frame.note.hidden = false;
+        frame.image.hidden = true;
+      }
+      frame.image.dataset.source = sourceSlot;
       frame.image.onload = () => {
         if (frame.image.getAttribute("src") !== url) return;
         frame.image.hidden = false;
@@ -357,6 +372,33 @@
       byId("scenario-label").textContent = terminal ? "下次演示的任务" : "演示任务";
     }
 
+    function renderEvents(data) {
+      const items = (Array.isArray(data.event_timeline) ? data.event_timeline : [])
+        .map((item) => ({ label: present(item?.label), event: present(item?.event) }))
+        .filter((item) => item.event);
+      const list = byId("event-timeline");
+      const key = JSON.stringify(items);
+      if (key !== timelineKey) {
+        const rows = items.map(({ label, event }) => {
+          const row = document.createElement("li");
+          const title = document.createElement("span");
+          const identifier = document.createElement("code");
+          title.textContent = label || event;
+          identifier.textContent = event;
+          identifier.hidden = !label || label === event;
+          row.replaceChildren(title, identifier);
+          return row;
+        });
+        list.replaceChildren(...rows);
+        timelineKey = key;
+      }
+      const fallback = byId("event");
+      fallback.textContent = present(data.event) || items.at(-1)?.event || "";
+      fallback.hidden = items.length > 0;
+      list.hidden = items.length === 0;
+      byId("journal").hidden = items.length === 0 && !fallback.textContent;
+    }
+
     function render() {
       const data = state || {};
       const phase = labels.has(data.phase) ? data.phase : "";
@@ -370,9 +412,12 @@
       instruction.hidden = !instruction.textContent;
 
       const active = isSubmitting || indexes.has(phase);
+      const progress = data.progress;
+      const checkingStage = phase === "verifying" && progress
+        && number(progress.confirmed) && number(progress.total) && progress.confirmed < progress.total;
       const status = byId("status");
       status.dataset.kind = phase === "failed" ? "failed" : phase === "succeeded" ? "passed" : active ? "active" : "quiet";
-      status.textContent = isSubmitting ? "启动中" : labels.get(phase) || "连接中";
+      status.textContent = isSubmitting ? "启动中" : checkingStage ? "阶段核对中" : labels.get(phase) || "连接中";
       controls.hidden = mode !== "live" && data.can_start !== true;
       const canStart = hasConnection && !isSubmitting && !active && data.can_start === true;
       headedInput.disabled = !canStart;
@@ -396,18 +441,20 @@
       byId("actions").textContent = number(data.confirmed_actions) ? data.confirmed_actions : "—";
       byId("model").textContent = present(data.model) || present(data.model?.name) || present(data.model_name) || "—";
       byId("target").textContent = present(data.target) || "—";
-      const progress = data.progress;
       byId("stage-progress").hidden = !progress;
       byId("stage-progress-value").textContent = progress
         ? `${progress.confirmed} / ${progress.total} · 重试 ${progress.retries} 次` : "";
+      byId("verification-step-label").textContent = checkingStage ? "阶段核对" : "结果验证";
       renderStages(phase, data);
       renderFrame("before", data.frames?.before, phase);
-      renderFrame("after", data.frames?.after, phase);
+      const rightSlot = mode === "live" && indexes.has(phase) ? "current" : "after";
+      byId("after-caption").textContent = rightSlot === "current" ? "当前画面" : "操作后";
+      byId("after-image").alt = rightSlot === "current" ? "任务当前的真实截图" : "任务操作后的真实截图";
+      renderFrame("after", data.frames?.[rightSlot], phase, rightSlot);
       renderCheck("screen-check", data.checks?.screen);
       renderCheck("application-check", data.checks?.application);
       renderCheck("event-check", data.checks?.event);
-      byId("event").textContent = present(data.event);
-      byId("journal").hidden = !byId("event").textContent;
+      renderEvents(data);
       const run = byId("run");
       run.hidden = !present(data.run_id);
       run.textContent = present(data.run_id) ? "运行记录 " + data.run_id : "";
