@@ -16,12 +16,12 @@
 
 ## 安装
 
-支持Python3.11至3.13，本轮实际使用3.12。先在源码根目录创建虚拟环境并安装requirements.txt，再安装随附wheel。wheel元数据不自动安装全部运行依赖；CLI、配置和实验材料从源码目录使用。分发检查使用已有依赖环境，不能代替干净机器的全依赖安装。
+支持 Python 3.11 至 3.13，本轮实际使用 3.12。从源码安装前先安装 requirements.txt 所列的运行依赖。CLI、配置和实验材料从源码目录使用。
 
 ```powershell
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
-.venv/Scripts/python.exe -m pip install path/to/multimodal_desktop_gui_agent-2.1.0-py3-none-any.whl
+.venv/Scripts/python.exe -m pip install -e .
 ```
 
 ## 首次运行
@@ -77,6 +77,6 @@ configs/week6_role_models.yaml显式开启planning.visual_candidate_details，�
 | normal_048 | 4 | 5 | 5 | 0 | 0 | 385.157 |
 | transient_027 | 5 | 6 | 6 | 0 | 0 | 366.703 |
 
-[正常场景](results/full_requirements_20261028/review/normal048_root_acceptance_003.json)与[恢复场景](results/full_requirements_20261028/review/transient027_root_acceptance_003.json)使用相同冻结源码和模型digest。恢复场景实际经历应用审阅拒绝和重新观察后的重试，再完成本地提交。两组均为一个高层分解轮次、两个成功目标，无失败语义目标；一次审阅拒绝和重试发生在第二目标内。正常场景第二步辅助时效检查超限后仍输入的操作偏差已披露。动作提示性检查与真实应用结果分别保留。原生目标、实际输入、前后画面和应用事件由Codex代理核对，不代表独立人工签字。
+[正常场景](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week6/results/full_requirements_20261028/review/normal048_root_acceptance_003.json)与[恢复场景](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week6/results/full_requirements_20261028/review/transient027_root_acceptance_003.json)使用相同冻结源码和模型digest。恢复场景实际经历应用审阅拒绝和重新观察后的重试，再完成本地提交。两组均为一个高层分解轮次、两个成功目标，无失败语义目标；一次审阅拒绝和重试发生在第二目标内。正常场景第二步辅助时效检查超限后仍输入的操作偏差已披露。动作提示性检查与真实应用结果分别保留。原生目标、实际输入、前后画面和应用事件由Codex代理核对，不代表独立人工签字。
 
-[完整回归](results/full_requirements_20261028/full_validation_007/root_audit_001.json)、[冻结记录](results/full_requirements_20261028/auditor_prompt_sync_001/final_source_freeze_001.json)、[报告](Week6_Robustness_Report.md)与[开发尝试索引](results/full_requirements_20261028/live_attempts_index_016.json)分别保存。旧文档见[历史清单](history/pre_final_acceptance_20261101_016/manifest.json)。
+[完整回归](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week6/results/full_requirements_20261028/full_validation_007/root_audit_001.json)、[冻结记录](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week6/results/full_requirements_20261028/auditor_prompt_sync_001/final_source_freeze_001.json)、[报告](Week6_Robustness_Report.md)与[开发尝试索引](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week6/results/full_requirements_20261028/live_attempts_index_016.json)分别保存。旧文档见[历史清单](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week6/history/pre_final_acceptance_20261101_016/manifest.json)。

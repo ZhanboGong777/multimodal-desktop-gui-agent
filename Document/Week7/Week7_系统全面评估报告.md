@@ -63,7 +63,7 @@
 | 任务看板 | 2/5（40.0%） | 2/5（40.0%） | 4/10（40.0%） | 87.53 秒 |
 | 展品目录 | 2/5（40.0%） | 1/5（20.0%） | 3/10（30.0%） | 89.72 秒 |
 
-![图 1 各应用与视口的成功率和执行器错误率](results/charts/outcomes_by_app_viewport.png)
+![图 1 各应用与视口的成功率和执行器错误率](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/charts/outcomes_by_app_viewport.png)
 
 <!-- pagebreak -->
 
@@ -77,7 +77,7 @@
 | 中等 | 0/16（0.0%） | 161.22 秒 | 无通过样本 |
 | 困难 | 0/8（0.0%） | 52.87 秒 | 无通过样本 |
 
-![图 2 各难度和视口的任务平均耗时](results/charts/elapsed_by_difficulty_viewport.png)
+![图 2 各难度和视口的任务平均耗时](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/charts/elapsed_by_difficulty_viewport.png)
 
 <!-- pagebreak -->
 

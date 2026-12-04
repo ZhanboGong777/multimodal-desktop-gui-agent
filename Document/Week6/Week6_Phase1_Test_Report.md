@@ -43,7 +43,7 @@
 
 当前 2673 项用例均有通过记录，其中新增 28 项也在完整回归中通过。
 没有重新执行一轮全部用例均为通过的完整命令；首次失败结果和六项复测结果分别保留，
-具体命令、退出码及源码哈希见 [测试数据](results/phase1_validation.json)。
+具体命令、退出码及源码哈希见 [测试数据](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week6/results/phase1_validation.json)。
 
 ## 结论与后续验证
 

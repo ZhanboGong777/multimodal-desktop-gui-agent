@@ -1,301 +1,100 @@
-# Multimodal Desktop GUI Agent
+# 基于多模态大模型的桌面 GUI 智能体
 
-### Week 8 demo presenter
+系统从屏幕截图识别控件，调用视觉模型生成操作，经项目执行器派发鼠标或键盘输入，再读取新画面并校验目标状态。第八周交付包含源码、测试、配置、演示面板和复现说明。结项报告和演示视频随提交材料提供。
 
-[Run the demo presenter](Document/Week8/README.md) to show live planning, the
-actual screen change, and the fixture's verification. A saved run can be replayed
-from its recorded frames and receipts.
+## 从源码开始
 
-### Week 7 evaluation and retest
+第八周演示在 Windows 11 / Python 3.12 上验收。项目 Python 包支持 3.11–3.13。演示还需要本机 Node.js、Playwright、Microsoft Edge、Tesseract 5 和 Ollama。Windows 原生窗口输入与隔离 Edge 演示使用不同的执行后端。
 
-[The evaluation report and charts](Document/Week7/README.md) cover 20 tasks in
-four offline browser applications at two viewport sizes. The original model
-passed 11 of 40 attempts. The [paired retest](Document/Week7/Retest/README.md)
-evaluates opt-in OCR and planning changes on four selected tasks. The controlled
-Windows desktop acceptance records are in [Week 6](Document/Week6/README.md).
+解压交付的源码 ZIP，在包含 README 的目录打开 PowerShell。
 
-Current test collection and lint: `3857 tests, ruff clean`.
-
-### Week 6 system v2.1.0
-
-The `codex/week6-full-requirements` branch implements model-generated ordered
-semantic objectives, bounded recovery, persistent bilingual OCR, and parent/child
-execution monitoring. Natural-language CLI requests default to
-`week6.semantic_subtasks.v6`; the Python API retains its compatible default and
-uses `protocol_mode="semantic_subtasks"` for this path.
-
-The same286-file source freeze passed controlled normal048 and transient027
-desktop acceptance with the installed `qwen3-vl:8b-instruct` digest for both model roles. The recovery
-case includes the fixture's real first review rejection and a subsequent native
-fresh-screen action retry within the second semantic objective before local commit. The report records actual event attribution,
-the normal-case auxiliary age-check deviation and model-prediction limitations. Failed objectives
-remain failed, even when later work reaches the caller's final state. These two
-functional cases do not establish a general desktop success rate.
-
-The unfiltered final regression passed **3803 tests in 664.89s**;
-pytest and Ruff actually exited0. All286 source/config/test files matched before,
-after and against the freeze. The tested README is retained separately because
-this final documentation update follows testing.
-
-On8 fully annotated synthetic held-out frames, persistent bilingual OCR achieved
-93.6508% text F1; two batches measured108.291 and109.888ms warm full-frame median
-time. This includes decoding, preprocessing, actual OCR and coordinate output,
-excluding OS capture, model calls and input. Cold start remained slower than the
-English baseline. One separately saved real frame showed no ROI accuracy gain
-and no universal speed advantage. No OCR/model training was performed.
-
-Quoted action descriptions are checked against the chosen readable control.
-An exact competing label still refuses input. Absent ASCII alphabetic labels
-allow bounded OCR spelling uncertainty on the already-selected witness only:
-one edit for4..9letters, at most2when both names have at least10letters.
-Whitespace-only differences also remain uncertain. This does not replace the
-native target, ID or coordinates, prove arbitrary intent, or grant completion.
-Numeric and shorter names retain the refusal. All original task checks remain.
-
-Caller-final verification text describes evidence to observe, not content to type.
-Local save or commit does not add message, title or description editing. Native
-unsupported operations still fail the original validation. The same refusal
-now explicitly explains local message-content composition; its matching and
-refusal branch remain unchanged.
-
-Repair policyv5 adds a fixed unsupported-message retry only for the actual local
-guard exception. Its rejected reply stays archived but is omitted from that
-retry conversation; caller intent and bounded errors remain. The independent
-auditor reconstructs the exception and exact messages. All other histories,
-actions, predicates and budgets remain unchanged.
-
-A nonfinal native objective cannot reuse the exact whole immutable caller-final
-conjunction while later objectives remain. The existing duplicate-condition
-feedback requests a new native reply; no plan is rewritten locally. Partial
-conditions and operation meanings still need original evidence review.
-
-After full006 exposed11 producer/auditor feedback-literal mismatches, only the
-independent auditor fixed literal was synchronized. All other285 frozen paths,
-including executed runtime, configuration and tests, remain byte-identical to
-the original GUI pair. New actual saved-record audits passed for both cases;
-the original physical evidence and acceptance remain linked, with no new GUI
-experiment or new image-viewing claim. Full006 remains a failed historical run.
-
-The final controlled recovery occurred inside one semantic objective, with no
-failed semantic objective or new high-level decomposition round. The normal
-case retains one operator deviation: the auxiliary30s age check exited1 at38s,
-but input was still dispatched within the original bridge deadline. Original
-identity checks, immediate pixels, receipts and application events are retained;
-there is no fabricated passing precheck record. The strict and receipt audits
-passed. This qualification is included in the report.
-
-Optional visual candidate details attach original anonymous contour crops with
-current IDs, not synthetic labels. Readable controls require nonblank native
-target text. Generation guidance asks that each objective name the operations
-needed for its outcome; missing immutable caller-final text means unfinished
-work. Guidance does not rewrite native replies or relax guards. The final
-high-level failure prompt was not exercised by the successful GUI path.
-
-The high-level model reads caller intent and bounded logical feedback without
-current screen text, coordinates or images; action planning observes fresh
-screenshots. Model intermediate predicates are untrusted predictions fixed
-before input. Credit requires an initially unsatisfied condition, confirmed
-input and fresh verification; the caller final is checked separately. Unknown
-dispatch stops without replay. Substring matching cannot prove arbitrary
-negation or business causality, so original pixels and independent fixture
-events supplement controlled acceptance. Monitoring is event-driven and may
-be stale during long model calls. Generation guidance does not guarantee that
-the model will avoid adding unsupported requirements; validation remains active.
-
-See [usage](Document/Week6/README.md), [release notes](Document/Week6/Release_Notes.md),
-[report](Document/Week6/Week6_Robustness_Report.md),
-[source freeze](Document/Week6/results/full_requirements_20261028/auditor_prompt_sync_001/final_source_freeze_001.json),
-[full regression](Document/Week6/results/full_requirements_20261028/full_validation_007/root_audit_001.json),
-[normal acceptance](Document/Week6/results/full_requirements_20261028/review/normal048_root_acceptance_003.json),
-[recovery acceptance](Document/Week6/results/full_requirements_20261028/review/transient027_root_acceptance_003.json),
-and [ended development attempts](Document/Week6/results/full_requirements_20261028/live_attempts_index_016.json).
-
-Prior documentation bytes are retained in
-[history](Document/Week6/history/pre_final_acceptance_20261101_016/manifest.json).
-Earlier v2.0 manifests and pending/version-specific records describe those
-historical artifacts. The final external distribution receipt binds the actual
-Git commit, publication, source ZIP, wheel and new report bytes. The report uses
-the supplied Week5 typography/tables and has no cover date/timezone line.
-Week7 comparisons remain outside this delivery.
-
-### Week 5 submission
-
-The completed Week 5 delivery is in [Document/Week5](Document/Week5/README.md),
-including the [final report](Document/Week5/Week5_Final_Report_20261017.md),
-[reproduction instructions](Document/Week5/Reproduction.md), public result summaries,
-and the actual [C11 LoRA](artifacts/week5/c11/). The final model is the pinned
-Qwen2.5-VL-3B-Instruct with resized pixel action JSON and structure6/coordinate4/other2 CE.
-All original 16 offline gates passed. The original 12 desktop messages were verified
-across three prompt versions and five successful execution candidates; this is
-not a single fixed prompt scoring 12/12. Historical alternative implementations
-remain in the source with their CPU tests. Week 4 results below retain their
-historical scope; current test collection is checked separately.
-
-### Project Overview
-
-This project develops and optimizes a desktop GUI agent powered by multimodal large
-language models. The agent is expected to understand natural-language instructions,
-perceive text and interface elements on the screen, plan task steps, and perform
-desktop operations through mouse and keyboard controls.
-
-Work is split across two machines: an Apple-silicon laptop for development and a
-Windows laptop with an NVIDIA GPU for model serving. The two communicate only over
-HTTP through an OpenAI-compatible endpoint, which keeps the CUDA stacks on the
-machine that has the GPU.
-
-### Expected Development Progress
-
-| Week | Planned Work |
-|---|---|
-| Week 1 | Technical research and development environment setup |
-| Week 2 | Desktop perception and control module development |
-| Week 3 | GUI dataset processing and multimodal Agent framework setup |
-| Week 4 | End-to-end system integration and basic desktop task testing |
-| Week 5 | Multimodal model fine-tuning and prompt optimization |
-| Week 6 | Advanced features and system robustness optimization |
-| Week 7 | System evaluation and performance analysis |
-| Week 8 | Code cleanup, technical report, and system demonstration |
-
-### Week 4
-
-The project has completed Week 4. `scripts/week4_agent_cli.py` runs one task
-through the closed loop: observe, plan, resolve each step against the *current*
-frame, act, observe again, verify.
-
-**Dry run is the default.** Real desktop actions need `--execute` and an
-interactive confirmation, and there is deliberately no `--yes`.
-
-```bash
-python scripts/week4_agent_cli.py --list-cases      # the five task cases
-python scripts/week4_agent_cli.py --case T01        # dry run: dispatches nothing
-python scripts/week4_offline_demo.py                # the loop, scripted, no desktop
-python scripts/week4_collect_evidence.py --latest T01   # copy a run's records into the repo
+```powershell
+py -3.12 -m venv .venv
+$projectPython = '.\.venv\Scripts\python.exe'
+& $projectPython -m pip install -r requirements.txt
+& $projectPython -m pip install -e .
+npm.cmd install --prefix ./.demo-deps playwright@1.62.1
+$playwrightModule = (Resolve-Path ./.demo-deps/node_modules/playwright).Path
 ```
 
-Three properties the loop is built around:
+如果使用已安装的 Playwright，可在下列命令中传入 `--playwright <模块目录>`。Node 不在 `PATH` 时，用 `--node <node.exe 的路径>`。项目直接调用已安装的 Edge。自定义安装路径时可在本次终端设置 `WEEK7_EDGE_EXECUTABLE`。
 
-- **Plan, then step-by-step re-observation, with bounded recovery.** Up to four
-  planning attempts share the task deadline and cumulative action budget. An
-  anonymous control can require a separate visual mapping request; its approved
-  action and text stay fixed. Every action still passes adapter resolution and
-  executor boundary checks, and T04 never automatically retries after a send attempt.
-- **A screenshot changing is not success.** Only the task's own success rule can
-  return `succeeded`; `finish` and a run out of steps cannot.
-- **Refusal beats guessing.** A stale anonymous id needs unique correspondence
-  with an actual current candidate, confirmed against a further screenshot after
-  any visual mapping call. Missing, ambiguous or unsafe evidence stops the pass.
+将仓库提供的两份 OCR 语言文件复制到英文、无空格的目录。在 `configs/week6_role_models.yaml` 中把 `tesseract_tessdata_dir` 指到该目录，把 `tesseract_library_path` 指到本机 Tesseract 的 C API DLL。配置示例使用 `D:/week6-full-ocr/tessdata` 和 `C:/Program Files/Tesseract-OCR/libtesseract-5.dll`。
 
-The historical Week 6 v2.0 [full006](Document/Week6/results/release_validation_completed_20261026_006/validation.json)
-record has 3027 passing tests and a clean Ruff check; the v2.1.0 full regression is
-pending. See `Document/Week4/Week4_Usage.md` for the flags, safety model and record layout.
-
-The Chinese deliverables - `Week4_中文实验报告.(md|docx)`, `Week4_Windows复核手册.md`
-and the `sync_report_numbers.py` tool that keeps their numbers in step with this
-tree - are delivered alongside the repository rather than inside it, so a citation
-to one of those filenames will not resolve here.
-
-Real Windows evidence records four of five basic cases passing, across five
-successful runs: T01 twice, and T02, T03 and T05 once each. The latest retained
-T04 run, `T04_20261006_115446`, was blocked by its initial visual-context check
-and dispatched zero actions. T04 has no retained real success. The attempts and timings are in
-`Document/Week4/Week4_Basic_Task_Test_Report.md`.
-
-Detected text-free controls now appear in the model's target list as
-`<unlabelled box>` with their frame-local ids and geometry. The 300-element cap
-allows 100 OCR labels plus the configured 200 contour candidates, with text
-ranked first. Contour detection retains small nested controls and prioritises
-the freshly captured foreground window. The runner refreshes stale anonymous
-targets using their pixels and context; when appearance changes, a constrained
-visual mapping call can select only a detected candidate. A new capture confirms
-that selection before dispatch, with stable window identity and focus checks.
-
-T04's `message_regions.py` selects observed foreground regions for the header,
-possible composer and transcript candidates. The model assesses header and
-composer crops independently through strict JSON schemas; the expected recipient,
-full marker and image-filename timestamps are withheld from model text. The final
-message assessment can name only an observed candidate id and must identify an
-outgoing, sent bubble containing the
-exact marker above an empty composer. Crops preserve native pixels and record
-source bounds and layout transforms. They are visual evidence, not new action targets.
-T04 planning lists only observed controls within the visually authorised composer
-and tells retries when this run's marker has already been typed. A saved-frame
-real-model probe now produces the correct click-editor, type-marker, click-send plan;
-the strict final assessment also rejects the old frame's mismatched message marker.
-The runner preserves the authorised header pixels and checks current foreground
-identity before each input event; both confirmations, current-candidate resolution,
-coordinate bounds and fail-safe remain required.
-
-The complete click-input, type-marker, click-send flow passes against the
-`prepared-T04` mock provider and synthetic chat; a historical screenshot replay
-also retains both required contours within the 200-candidate cap. Two real-model
-requests against the saved `115446` frame now pass its isolated recipient/editor
-context check with zero desktop actions. This is offline saved-image validation,
-not a real message-send result. A new real run still needs the CLI's two confirmations.
-
-### Week 3
-
-The project has completed Week 3. The Week 3 deliverables - the dataset preparation
-script and the base Agent framework - are on `main`.
-
-**Datasets.** Three adapters normalise ScreenAgent, Mind2Web and WebArena into one
-`GUITaskSample`, each validated against its real archive rather than against a
-fixture:
-
-| Source | Converted |
-|---|---|
-| ScreenAgent (`test.zip`) | 200 / 200 |
-| WebArena (`test.raw.json`) | 20 / 20 |
-| Mind2Web (Parquet shard, 36 tasks) | 268 / 268 |
-
-`scripts/week3_prepare_dataset.py` reads JSON, JSONL, Parquet and zip, writes a
-validated JSONL export, and exits non-zero when the export is empty.
-
-**Model interface.** One `ModelClient` contract with three interchangeable backends:
-
-| Provider | Needs a key | Use |
-|---|---|---|
-| `mock` | no | tests, demos, offline runs |
-| `openai_compatible` | `GUI_AGENT_API_KEY` | a real model, hosted or local |
-| `langchain` | `GUI_AGENT_API_KEY` | the same models, through LangChain |
-
-Only the LangChain adapter imports LangChain. Nothing in `planning/` or `datasets/`
-does, so the framework cannot become a dependency of the rest of the code.
-
-**Planning.** `TaskPlanner` turns an instruction plus screen context into a
-Pydantic-validated `TaskPlan`. `finish` is a planning verb only and is excluded from
-the executable steps, so a terminal marker cannot reach an executor. Nothing is
-executed in Week 3; the closed loop is Week 4.
-
-Verified with `qwen2.5vl:7b` served by Ollama on the Windows machine and driven from
-the Mac over HTTP. The same instruction and screenshot sent through both remote
-backends returned byte-identical plans, which is the point of the abstraction.
-
-```bash
-python scripts/week3_prepare_dataset.py --dataset webarena \
-    --input data/raw/webarena/test.raw.json --output data/processed/webarena.jsonl --limit 20
-python scripts/week3_model_demo.py --provider mock
-python scripts/week3_planning_demo.py --provider mock --instruction "Open the browser"
+```powershell
+$ocrData = 'C:/gui-agent-tessdata'
+New-Item -ItemType Directory -Path $ocrData -Force | Out-Null
+Copy-Item 'Document/Week6/resources/tesseract/*.traineddata' $ocrData
+ollama pull qwen3-vl:8b-instruct
 ```
 
-The historical Week 6 v2.0 [full006](Document/Week6/results/release_validation_completed_20261026_006/validation.json)
-record has 3027 passing tests and a clean Ruff check; this is not the current
-v2.1.0 suite result. The model client's retry, timeout and error-classification
-paths are covered, along with the four vision-payload
-failure modes (missing, empty, oversized, unknown type) and the TaskPlan
-schema boundaries. Dataset and model dependencies live in
-`requirements-agent.txt`, deliberately separate from the base requirements so that a
-failure there cannot break the Week 2 perception and control modules.
+打开本机 Ollama（默认 `http://127.0.0.1:11434`）。已有服务可直接使用。演示预检会核对 `qwen3-vl:8b-instruct` 的完整摘要 `70e58e37beb15464e19aa903dedb2cba828b89c0fb186f75ff2738c7347b96eb`。若同名模型的摘要不同，请用评测时的版本复现。安装和配置问题均可通过预检查看。
 
-Reports and evidence for the week are under `Document/Week3/`, including the work
-log, dataset notes and the raw JSON from the real model calls.
+## 演示与复现
 
-### Week 2
+```powershell
+& $projectPython scripts/week8_demo.py --preflight --playwright $playwrightModule
+& $projectPython scripts/week8_demo.py --smoke --playwright $playwrightModule
+& $projectPython scripts/week8_demo.py --playwright $playwrightModule
+```
 
-The project has completed Week 2. The repository now contains reusable screen
-capture, image preprocessing, two OCR backends (PaddleOCR with a Tesseract
-fallback), non-text UI candidate detection, bounding-box annotation, text
-grounding, screenshot-to-control coordinate mapping, dry-run-first desktop
-control with drag support, per-run recording, and 165 unit tests at 88% coverage.
+1. `--preflight` 检查依赖和模型摘要。`--smoke` 用真实 Edge 截图和 OCR 核对看板上的 `Board overview` 与 `Focus view`，期间没有规划请求和输入。
+2. 在面板选「把看板切到专注视图」并开始。模型从屏幕选中 `Focus view`，项目执行器在隔离页面内点击。看终态文字、应用状态和事件顺序三项核对结果。可勾选「同时打开 Edge」查看独立窗口。
+3. 多步可选「把琥珀花瓶加入候选名单」或「保存 Harbor Walk 行程」。预设阶段给出每一步待验证的状态。模型按新截图选择控件，程序在严格条件下有限重试。
 
-Progress and project deliverables will be updated throughout the development
-process.
+运行记录默认写到 `outputs/week8-demo/`。保存的案例可用 `--replay` 打开，参数是类似 `catalogue-03_1024x768_a01` 的案例目录，须保留其上一级的回执；面板会标记「已保存回放」。演示程序仅与本机的独立测试页面交互，不控制用户正在使用的浏览器页面。原生桌面 CLI 的行为与确认步骤见后文。
+
+```powershell
+& $projectPython scripts/week8_profile.py --out ./outputs/board-repeat --playwright $playwrightModule
+```
+
+计时脚本在相同视口串行执行两次看板任务，每次使用新浏览器上下文。输出包括实际请求、动作、耗时、三项验收及运行前观察到的模型驻留状态。它不会卸载 Ollama 模型，故两次都驻留时只能作为同配置重复测量。`--out` 需指定空闲的新路径。
+
+[详细演示与回放说明](Document/Week8/README.md)
+
+## 原生桌面与实验
+
+```powershell
+& $projectPython scripts/week6_agent_cli.py --workflow configs/week6_example_workflow.json --validate-only
+& $projectPython -S scripts/week6_status.py --run-dir "outputs/week6/<run-id>" --watch --interval 1
+```
+
+将示例中的 `<run-id>` 替换为本次运行目录。`--validate-only` 只检查配置和输入。普通桌面 CLI 默认 dry-run，仍可能观察屏幕并调用配置的模型。`--execute` 会实际输入，需要用户在交互终端确认。建议先在专用测试窗口练习。脚本将未知输入和已确认动作分别记录，避免把结果未知的动作自动重发。
+
+- [第 4 周运行说明](Document/Week4/Week4_Usage.md)
+- [第 5 周训练复现](Document/Week5/Reproduction.md) 与 [C11 适配器说明](artifacts/week5/c11/README.md)。适配器依赖另行准备的 Qwen2.5-VL-3B 基座和实验数据，与 Ollama 演示使用的模型分开。
+- [第 6 周原生任务、状态监看和 OCR](Document/Week6/README.md)
+- [第 7 周评测及复测](Document/Week7/README.md)。20 个任务，两种视口，按截图、应用状态和事件顺序联合评分；第八周演示样本不改写这批历史记录。
+
+## 检查与目录
+
+本版回归基线为 `3857 tests, ruff clean`。
+
+```powershell
+& $projectPython -m pip install -r requirements-dev.txt -r requirements-agent.txt
+& $projectPython -m pytest -q
+& $projectPython -m ruff check .
+```
+
+| 路径 | 用途 |
+| --- | --- |
+| `src/gui_agent/` | 截图感知、数据处理、模型客户端、规划、输入及校验 |
+| `scripts/` | Windows/macOS 原型、训练、评估、演示和状态检查入口 |
+| `configs/` | 模型、感知和工作流配置 |
+| `tests/` | 自动化测试及必要的小型夹具 |
+| `Document/` | 周报、说明、演示任务、复现夹具和 OCR 语言文件 |
+| `artifacts/week5/c11/` | 提交过的 LoRA 适配器、配置和摘要 |
+
+历史原始截图、逐案运行日志和归档版报告在[演示基线归档](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/tree/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document)和[第七周报告分支](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/tree/codex/week7-retest/Document/Week7)。交付分支保留运行及测试所需资料。`outputs/`、虚拟环境和下载的模型由各自机器单独管理。
+
+## 常见问题
+
+| 现象 | 检查方法 |
+| --- | --- |
+| 找不到 Node 或 Playwright | 用 `--preflight` 查看路径；显式传 `--node` 或 `--playwright` |
+| Tesseract DLL 可以加载，语言文件缺失 | 检查 YAML 下的 `tesseract_tessdata_dir` 和 `eng.traineddata`、`chi_sim.traineddata` |
+| 模型未装、连不上或摘要不符 | 确认本机 Ollama 正常运行，通过 `ollama list` 查看名称，再看预检的摘要提示 |
+| 页面打开但任务未通过 | 查看面板显示的屏幕、应用状态、事件顺序和动作回执。长等待与终态未通过分别判断 |
+| 回放无画面或未验收 | 解压时保留同级日志、截图及上一级回执。使用完整案例目录启动回放 |
+
+项目代码以 [MIT 许可证](LICENSE)发布。OCR 文件许可证见[资源目录](Document/Week6/resources/tesseract/LICENSE)。

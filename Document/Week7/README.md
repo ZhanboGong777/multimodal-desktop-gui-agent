@@ -38,9 +38,9 @@ python scripts/week7_render_report.py ./Document/Week7/Week7_系统全面评估�
 
 ## 评估报告和数据
 
-- [系统全面评估报告 PDF](Week7_系统全面评估报告.pdf) · [Word](Week7_系统全面评估报告.docx) · [Markdown](Week7_系统全面评估报告.md)
-- [20 项任务清单](tasks.json) · [40 次逐条记录](results/runs.csv) · [分组指标](results/grouped_metrics.csv) · [独立审计](results/audit.json)
-- [应用和视口的成功率及执行器错误率](results/charts/outcomes_by_app_viewport.png) · [难度和视口的平均耗时](results/charts/elapsed_by_difficulty_viewport.png)
+- [系统全面评估报告 PDF](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/Week7_%E7%B3%BB%E7%BB%9F%E5%85%A8%E9%9D%A2%E8%AF%84%E4%BC%B0%E6%8A%A5%E5%91%8A.pdf) · [Word](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/Week7_%E7%B3%BB%E7%BB%9F%E5%85%A8%E9%9D%A2%E8%AF%84%E4%BC%B0%E6%8A%A5%E5%91%8A.docx) · [Markdown](Week7_系统全面评估报告.md)
+- [20 项任务清单](tasks.json) · [40 次逐条记录](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/runs.csv) · [分组指标](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/grouped_metrics.csv) · [独立审计](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/audit.json)
+- [应用和视口的成功率及执行器错误率](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/charts/outcomes_by_app_viewport.png) · [难度和视口的平均耗时](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/charts/elapsed_by_difficulty_viewport.png)
 
 40 次正式运行通过 11 次，失败 25 次，阻断 4 次。全部通过项均为单步任务。独立审计复核了 40 次运行和 351 张截图。实际 Edge 的固定操作路径检查在两种视口各完成 20 项任务，单独验证了应用状态和评分条件。
 

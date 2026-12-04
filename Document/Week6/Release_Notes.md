@@ -21,4 +21,4 @@
 
 Python API默认仍为observed_departure，旧rolling_actions与调用方预写--workflow入口保留。真实输入仍逐计划确认，没有--yes。状态由事件更新，长模型调用可能显示stale。
 
-wheel仅包含Python包，配置、CLI和证据从源码使用。模型权重与系统Tesseract DLL不随包分发。安装检查使用已有依赖环境，不宣称干净机器全依赖安装。最终Git提交、源码ZIP、wheel和报告对应字节见外部分发清单。旧v2.0清单、报告与压缩包保留。开发失败分别列在[全部尝试](results/full_requirements_20261028/live_attempts_index_016.json)，包括原完整回归004的真实失败、输入服务超时和模型反复提出附加要求，不把这些失败改判为成功。本轮不进入Week7、不新增训练、不发送外部消息。
+wheel仅包含Python包，配置、CLI和证据从源码使用。模型权重与系统Tesseract DLL不随包分发。安装检查使用已有依赖环境，不宣称干净机器全依赖安装。最终Git提交、源码ZIP、wheel和报告对应字节见外部分发清单。旧v2.0清单、报告与压缩包保留。开发失败分别列在[全部尝试](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week6/results/full_requirements_20261028/live_attempts_index_016.json)，包括原完整回归004的真实失败、输入服务超时和模型反复提出附加要求，不把这些失败改判为成功。本轮不进入Week7、不新增训练、不发送外部消息。
