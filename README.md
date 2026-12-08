@@ -68,7 +68,7 @@ ollama pull qwen3-vl:8b-instruct
 
 ## 检查与目录
 
-本版回归基线为 `3857 tests, ruff clean`。
+测试收集与静态检查记录为 `3857 tests, ruff clean`。当次全量运行通过 3,856 项，另有 1 项 README 测试数量校验失败。补齐数量后，4 项文档一致性检查均通过。
 
 ```powershell
 & $projectPython -m pip install -r requirements-dev.txt -r requirements-agent.txt
