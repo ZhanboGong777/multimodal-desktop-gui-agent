@@ -48,7 +48,7 @@ model, processor = load_model_and_processor(
 
 新增可移植入口`week5_c11.py`把这些数值实现接到独立的新数据资格检查和训练流程。它是本次提交整理后的入口，已经做CPU检查；本次没有重新执行其完整GPU训练。原实验的机器绑定owner、签名和桌面激活通道仍只属于私有历史凭据。
 
-准备自己的JSONL训练集和独立验证集。每行含`sample_id`、`group_id`、`source`、`source_split`、`instruction`、`image_path`、`image_width`、`image_height`、`actions`；图像路径相对该JSONL。actions使用原始截图像素坐标。验证集在sample、group、图像RGB哈希上均须与训练集分离。训练集必须恰好2482行且source_split为train；原测试数据不得混入。
+准备自己的JSONL训练集和独立验证集。每行含`sample_id`、`group_id`、`source`、`source_split`、`instruction`、`image_path`、`image_width`、`image_height`、`actions`；图像路径相对该JSONL。actions使用原始截图像素坐标。验证集在sample、group、图像RGB哈希上均须与训练集分离。训练集必须恰好2482行且source_split为train；原测试数据不得混入。历史 C11 的 96 条本地界面适配记录没有 `source_split` 字段，新入口只接收明确标注为 `train` 的数据。
 
 ```json
 {"sample_id":"example-train-001","group_id":"example-image-001","source":"own_dataset","source_split":"train","instruction":"Click the search control","image_path":"images/example.png","image_width":780,"image_height":600,"actions":[{"action_type":"click","x":100,"y":120}]}

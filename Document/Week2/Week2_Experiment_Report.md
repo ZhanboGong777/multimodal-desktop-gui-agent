@@ -188,10 +188,10 @@ intended, and contour candidates carry no text but do carry a box and centre.
 | **Windows, RTX 4060** | **PaddleOCR, medium model** | 86 | line | **about 1 080 ms** |
 
 Two cautions when reading this table. The box counts are **not comparable**:
-Tesseract reports one box per word and PaddleOCR one per text line, so 263 against
-86 says nothing about recall. The timings are comparable, and they say PaddleOCR is
-about 36x faster on the RTX 4060 than on the Mac's CPU (1 080 ms against 43 200 ms)
-and about 25% faster than Tesseract on the same Windows screen.
+Tesseract reports one box per word and PaddleOCR one per text line, so these
+counts do not establish recall. The PaddleOCR runs took 1 080 ms on the Windows
+GPU and 43 200 ms on the Mac CPU, with different screens and hardware. On the
+same Windows screen, the PaddleOCR run took about 24% less time than Tesseract.
 
 **Distribution over repeated runs.** The rows above are single runs, and an earlier
 version of this section said the first run "should be ignored" because it includes
@@ -246,9 +246,8 @@ between themes. On the same machine and the same algorithm:
 | 0.55 | 376 candidates | 27 candidates |
 | 0.80 | 60 candidates | **1 candidate** |
 
-At 0.55 nothing is removed on the light screen while 86% of the candidates vanish
-on the dark one. The parameter therefore defaults to **off** and is documented as
-a per-theme tuning knob rather than a safe default.
+At 0.55 the candidate count fell by about 11% on the light screen and 86% on
+the dark screen. The filter defaults to **off** and can be tuned for each theme.
 
 **A real limitation.** When the screen shows a photographic wallpaper rather than
 an application, Canny edges plus contours frame texture detail and the candidates

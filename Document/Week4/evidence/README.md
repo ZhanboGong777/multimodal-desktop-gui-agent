@@ -25,19 +25,17 @@ frame with the note `re-bound from obs-0001-e000 in an earlier frame`. That is t
 "every step is re-located on the current frame" rule being exercised against real
 capture and real OCR rather than scripted frames.
 
-The checked-in evidence now contains **38 run directories**: one mock dry run
-and **37 real attempts** (`execute=true` with `provider=openai_compatible`).
-Five real runs have `status=succeeded` and `verification.outcome=passed`:
-`T01_20261004_140000`, `T01_20261004_213859`, `T02_20261004_210409`,
-`T03_20261004_171941`, and `T05_20261004_180657`. That is **4/5 task cases**
-(T01/T02/T03/T05), with two successful T01 runs; T04 has no successful run.
-The 37 attempts split as T01 6, T02 17, T03 2, T04 3, T05 9. A directory
-appearing here is not a success; read the summary's execution mode and verdict.
-See `../Week4_Basic_Task_Test_Report.md` for the reconciled results and metrics.
+The retained Week 4 archive contains 40 run directories: 39 real attempts and
+one mock dry run. Six real attempts succeeded across all five task cases.
+The other real attempts were 27 failures, four blocked runs and two timeouts.
+The per-case attempt/success counts are T01 6/2, T02 17/1, T03 2/1, T04 5/1 and T05 9/1.
+
+The earlier snapshot and the [later T04 summary](T04_20261006_235535/task_summary.json)
+are explained in the [basic task report](../Week4_Basic_Task_Test_Report.md).
+Use each summary's execution mode and final verification when counting a result.
 
 `live_observation.json` preserves the earlier **darwin observation baseline**,
 including its historical task definitions. It is not a current five-task result;
 its scope and current-results metadata distinguish it from the Windows runs.
-Existing run-directory records remain unchanged by the target-rendering repair.
-The supplied review's `T04_20261005_192417` diagnostic is not checked in here and
-is excluded from these counts. No new desktop run was performed for the repair.
+The external diagnostic `T04_20261005_192417` is outside the retained evidence
+and excluded from these totals.

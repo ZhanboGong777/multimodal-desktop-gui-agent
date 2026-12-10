@@ -4,6 +4,22 @@ Five controlled tasks, run through `scripts/week4_agent_cli.py`. Every row has t
 be filled in from a real run. An unfilled row means "not measured" - it never
 means "passed", and a dry run is never a success however clean it looks.
 
+## Historical results and the later T04 run
+
+The retained Week 4 archive contains 40 run directories: 39 real attempts and
+one mock dry run. Six real attempts succeeded across all five task cases.
+The other real attempts were 27 failures, four blocked runs and two timeouts.
+The per-case attempt/success counts are T01 6/2, T02 17/1, T03 2/1, T04 5/1 and T05 9/1.
+
+The sections below preserve the earlier snapshot through
+`T04_20261006_115446`, including its 38 real attempts, five successes and
+timing denominators. The later [T04 summary](evidence/T04_20261006_235535/task_summary.json)
+brings the retained archive to the totals above. It records the then-current revision `e31e7a2`, a runtime of 176.922 s, one
+planning attempt, nine model requests and three real actions. The final check
+identified the fresh outgoing marker in the test conversation and an empty
+composer. The historical adapter used the marker from the step description
+when its text argument was empty. That run covers the historical revision.
+
 ## How to fill a row
 
 ```bash
@@ -325,7 +341,7 @@ It establishes no real-task result on macOS.
 
 ## Failure notes
 
-**T04 has no recorded success.** Its four available summaries establish different
+**T04 had no recorded success in this earlier snapshot.** Its four summaries establish different
 stopping points:
 
 - `T04_20261003_174709`: one real click passed its step check; the next `type_text`

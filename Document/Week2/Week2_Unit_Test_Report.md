@@ -25,7 +25,7 @@ Result: **165 passed**, **88% coverage** over `src/gui_agent`.
 | `perception/ocr.py` | 207 | 43 | 79% |
 | `control/executor.py` | 83 | 22 | 73% |
 | `control/actions.py` | 66 | 30 | 55% |
-| **Total** | **1096** | **131** | **88%** |
+| **Total** | **1095** | **131** | **88%** |
 
 The two lowest modules are the ones that talk to the real world:
 `control/actions.py` contains only direct PyAutoGUI calls, and `ocr.py`'s

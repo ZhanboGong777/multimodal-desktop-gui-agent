@@ -1,5 +1,9 @@
 # Week 4 Experiment Report: End-to-End Task Execution
 
+This report records the Week 4 integration and earlier verification runs.
+The [basic task report](Week4_Basic_Task_Test_Report.md) reconciles the complete
+retained archive, including the later successful T04 run at `e31e7a2`.
+
 ## 1. Task objective
 
 Wire the Week 2 perception and control modules and the Week 3 planner into one

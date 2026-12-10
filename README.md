@@ -74,12 +74,12 @@ Copy-Item 'Document/Week6/resources/tesseract/*.traineddata' $ocrData
 & $projectPython -S scripts/week6_status.py --run-dir "outputs/week6/<run-id>" --watch --interval 1
 ```
 
-将示例中的 `<run-id>` 替换为本次运行目录。`--validate-only` 只检查配置和输入。普通桌面 CLI 默认 dry-run，仍可能观察屏幕并调用配置的模型。`--execute` 会实际输入，需要用户在交互终端确认。建议先在专用测试窗口练习。脚本将未知输入和已确认动作分别记录，避免把结果未知的动作自动重发。
+将示例中的 `<run-id>` 替换为本次运行目录。`--validate-only` 只校验工作流或指令参数，不加载模型配置、不截图或发送输入。普通桌面 CLI 默认 dry-run，仍可能观察屏幕并调用配置的模型。`--execute` 会实际输入，需要用户在交互终端确认。建议先在专用测试窗口练习。脚本将未知输入和已确认动作分别记录，避免把结果未知的动作自动重发。
 
 - [第 1 周安装与双端配置](Document/Week1/Week1_Development_Environment_and_Dual_Device_Workflow.md)
 - [第 2 周感知实验](Document/Week2/Week2_Experiment_Report.md)
 - [第 3 周数据与规划实验](Document/Week3/Week3_Experiment_Report.md)
-- [第 4 周运行说明](Document/Week4/Week4_Usage.md)
+- [第 4 周运行说明](Document/Week4/Week4_Usage.md)与[基础任务测试报告](Document/Week4/Week4_Basic_Task_Test_Report.md)。
 - [第 5 周训练复现](Document/Week5/Reproduction.md) 与 [C11 适配器说明](artifacts/week5/c11/README.md)。适配器依赖另行准备的 Qwen2.5-VL-3B 基座和实验数据，与 Ollama 演示使用的模型分开。
 - [第 6 周原生任务、状态监看和 OCR](Document/Week6/README.md)
 - [第 7 周评测及复测](Document/Week7/README.md)。20 个任务，两种视口，按截图、应用状态和事件顺序联合评分；第八周演示样本不改写这批历史记录。
