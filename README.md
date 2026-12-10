@@ -7,6 +7,7 @@
 - [Week 8 结项报告（PDF）](Document/Week8/Week8_项目结项报告.pdf)
 - [Week 8 系统演示（下载 MP4）](Document/Week8/Week8_系统演示视频.mp4)
 - [Week 8 演示和复现说明](Document/Week8/README.md)
+- [结项补测说明](Document/Week8/supplement/README.md)
 - [Week 6 实验报告（PDF）](Document/Week6/Week6_实验报告.pdf)
 - [Week 7 实验报告（PDF）](Document/Week7/Week7_实验报告.pdf)
 

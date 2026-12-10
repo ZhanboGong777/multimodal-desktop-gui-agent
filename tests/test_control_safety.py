@@ -483,6 +483,7 @@ def test_constructing_the_real_backend_sets_the_failsafe_flag(
 
 def test_the_real_backend_forwards_each_primitive(monkeypatch: pytest.MonkeyPatch) -> None:
     backend, stub = _backend(monkeypatch)
+    monkeypatch.setattr(sys, "platform", "linux")
     point = Point(x=100, y=200)
 
     backend.move_to(point, duration=0.3)
@@ -517,6 +518,18 @@ def test_the_real_backend_forwards_each_primitive(monkeypatch: pytest.MonkeyPatc
         ("keyDown", ("ctrl",), {}),
         ("press", ("l",), {}),
         ("keyUp", ("ctrl",), {}),
+    ]
+
+
+    # Windows delivers raw wheel units at the actual pointer position.
+    monkeypatch.setattr(sys, "platform", "win32")
+    stub.calls.clear()
+    backend.scroll(-2, point)
+    backend.scroll(1)
+    assert stub.calls == [
+        ("moveTo", (100, 200), {"duration": 0.0}),
+        ("scroll", (-240,), {}),
+        ("scroll", (120,), {}),
     ]
 
 

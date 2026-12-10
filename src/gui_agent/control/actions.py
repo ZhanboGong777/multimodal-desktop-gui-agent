@@ -6,6 +6,7 @@ backend that never moves the real mouse.
 
 from __future__ import annotations
 
+import sys
 import time
 from collections.abc import Sequence
 from typing import Protocol
@@ -13,6 +14,7 @@ from typing import Protocol
 from ..schemas import Point
 
 DEFAULT_TYPE_INTERVAL = 0.02
+WINDOWS_WHEEL_DELTA = 120
 
 
 def ascii_input_mode() -> bool:
@@ -37,8 +39,6 @@ def ascii_input_mode() -> bool:
     the machine's input method switched to English before the run, which is an operator
     step, not something this module can assert.
     """
-    import sys
-
     if sys.platform != "win32":
         return False
     import ctypes
@@ -134,7 +134,13 @@ class PyAutoGUIBackend:
         self._gui.dragTo(end.x, end.y, duration=duration, button=button)
 
     def scroll(self, amount: int, point: Point | None = None) -> None:
-        if point is None:
+        if sys.platform == "win32":
+            # PyAutoGUI 0.9.54 forwards dwData unchanged and the wheel event
+            # itself does not move the Windows pointer to the supplied point.
+            if point is not None:
+                self.move_to(point)
+            self._gui.scroll(amount * WINDOWS_WHEEL_DELTA)
+        elif point is None:
             self._gui.scroll(amount)
         else:
             self._gui.scroll(amount, x=point.x, y=point.y)

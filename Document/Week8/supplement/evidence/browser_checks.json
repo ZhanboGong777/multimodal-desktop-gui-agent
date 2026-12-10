@@ -1,0 +1,311 @@
+{
+  "board_cold_pair": [
+    {
+      "timing": {
+        "ollama_resident_before": false,
+        "log": "run_01.log",
+        "exit_code": 0,
+        "status": "success",
+        "seconds": 55.354726,
+        "model_requests": 1,
+        "actions": 1,
+        "measured_request_records": 1,
+        "model_http_seconds": 48.14,
+        "caller_final_ok": true,
+        "oracle_state_ok": true,
+        "oracle_event_order_ok": true,
+        "row": "run_01/runs.jsonl"
+      },
+      "row": {
+        "task_id": "board-01",
+        "app": "board",
+        "difficulty": "easy",
+        "width": 1024,
+        "height": 768,
+        "status": "success",
+        "elapsed_seconds": 55.354726,
+        "attempted_actions": 1,
+        "action_errors": 0,
+        "error_category": null,
+        "protocol": "rolling_actions",
+        "runtime_status": "succeeded",
+        "runtime_error": "",
+        "caller_final_ok": true,
+        "accounting_complete": true,
+        "successful_input_actions": 1,
+        "oracle_state_ok": true,
+        "oracle_event_order_ok": true,
+        "unconfirmed_actions": 0,
+        "planning_calls": 1,
+        "model_requests": 1,
+        "case_directory": "board-01_1024x768_a01",
+        "browser_version": "158.0.4370.61",
+        "recorded_utc": "2026-12-10T12:56:51.983529+00:00"
+      },
+      "receipt": {
+        "completed_utc": "2026-12-10T12:56:52.435085+00:00",
+        "rows": 1,
+        "bridge_exit": 0,
+        "source_unchanged": true,
+        "runs_sha256": "15daca4ebd707551cba153cdaa4f0fddb4203656e26e523c9eec4654cf620615"
+      },
+      "verified_events": [
+        "board_view_changed"
+      ]
+    },
+    {
+      "timing": {
+        "ollama_resident_before": true,
+        "log": "run_02.log",
+        "exit_code": 0,
+        "status": "success",
+        "seconds": 35.103387,
+        "model_requests": 1,
+        "actions": 1,
+        "measured_request_records": 1,
+        "model_http_seconds": 25.5,
+        "caller_final_ok": true,
+        "oracle_state_ok": true,
+        "oracle_event_order_ok": true,
+        "row": "run_02/runs.jsonl"
+      },
+      "row": {
+        "task_id": "board-01",
+        "app": "board",
+        "difficulty": "easy",
+        "width": 1024,
+        "height": 768,
+        "status": "success",
+        "elapsed_seconds": 35.103387,
+        "attempted_actions": 1,
+        "action_errors": 0,
+        "error_category": null,
+        "protocol": "rolling_actions",
+        "runtime_status": "succeeded",
+        "runtime_error": "",
+        "caller_final_ok": true,
+        "accounting_complete": true,
+        "successful_input_actions": 1,
+        "oracle_state_ok": true,
+        "oracle_event_order_ok": true,
+        "unconfirmed_actions": 0,
+        "planning_calls": 1,
+        "model_requests": 1,
+        "case_directory": "board-01_1024x768_a01",
+        "browser_version": "158.0.4370.61",
+        "recorded_utc": "2026-12-10T12:57:31.249521+00:00"
+      },
+      "receipt": {
+        "completed_utc": "2026-12-10T12:57:31.757407+00:00",
+        "rows": 1,
+        "bridge_exit": 0,
+        "source_unchanged": true,
+        "runs_sha256": "d7223030c10a8f038b9439c85a937af0787952fd4e5b9e42e0aadb7ac5ef759e"
+      },
+      "verified_events": [
+        "board_view_changed"
+      ]
+    }
+  ],
+  "staged_retest": [
+    {
+      "row": {
+        "task_id": "travel-05",
+        "app": "travel",
+        "difficulty": "hard",
+        "width": 1600,
+        "height": 900,
+        "status": "success",
+        "elapsed_seconds": 117.995198,
+        "attempted_actions": 4,
+        "action_errors": 0,
+        "error_category": null,
+        "protocol": "week8.screen_gated_stages.v1",
+        "runtime_status": "succeeded",
+        "runtime_error": "",
+        "caller_final_ok": true,
+        "accounting_complete": true,
+        "successful_input_actions": 4,
+        "oracle_state_ok": true,
+        "oracle_event_order_ok": true,
+        "unconfirmed_actions": 0,
+        "planning_calls": 4,
+        "model_requests": 4,
+        "case_directory": "travel-05_1600x900_a01",
+        "browser_version": "158.0.4370.61",
+        "recorded_utc": "2026-12-10T12:59:57.594110+00:00"
+      },
+      "verified_events": [
+        "travel_record_opened",
+        "travel_itinerary_started",
+        "travel_itinerary_added",
+        "travel_itinerary_saved"
+      ],
+      "verified_state": {
+        "view": "list",
+        "sort": "recommended",
+        "selected_visit": "Harbor Walk",
+        "saved_visit": null,
+        "visit_time": null,
+        "itinerary": "saved",
+        "stage": "itinerary_saved"
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "attempt": 1,
+          "button": "Harbor Walk",
+          "before_observation_id": "obs-0001",
+          "plan_gate": "one_expected_click",
+          "runtime_status": "succeeded",
+          "attempted_actions": 1,
+          "unknown_actions": 0,
+          "request_count": 1,
+          "runtime_directory": "phase_01_attempt_01",
+          "after_observation_id": "obs-0002",
+          "outcome": "stage_confirmed"
+        },
+        {
+          "stage": 2,
+          "attempt": 1,
+          "button": "Start itinerary",
+          "before_observation_id": "obs-0003",
+          "plan_gate": "one_expected_click",
+          "runtime_status": "succeeded",
+          "attempted_actions": 1,
+          "unknown_actions": 0,
+          "request_count": 2,
+          "runtime_directory": "phase_02_attempt_01",
+          "after_observation_id": "obs-0004",
+          "outcome": "stage_confirmed"
+        },
+        {
+          "stage": 3,
+          "attempt": 1,
+          "button": "Add to itinerary",
+          "before_observation_id": "obs-0005",
+          "plan_gate": "one_expected_click",
+          "runtime_status": "succeeded",
+          "attempted_actions": 1,
+          "unknown_actions": 0,
+          "request_count": 3,
+          "runtime_directory": "phase_03_attempt_01",
+          "after_observation_id": "obs-0006",
+          "outcome": "stage_confirmed"
+        },
+        {
+          "stage": 4,
+          "attempt": 1,
+          "button": "Save itinerary",
+          "before_observation_id": "obs-0007",
+          "plan_gate": "one_expected_click",
+          "runtime_status": "succeeded",
+          "attempted_actions": 1,
+          "unknown_actions": 0,
+          "request_count": 4,
+          "runtime_directory": "phase_04_attempt_01",
+          "after_observation_id": "obs-0008",
+          "outcome": "stage_confirmed"
+        }
+      ],
+      "screenshots": {
+        "before": {
+          "file": "travel-05_before.png",
+          "sha256": "9e0a00c2d9412f7dd1013968614559afc26e5fa5a4447e61f0f61e0b1d7c2470"
+        },
+        "after": {
+          "file": "travel-05_after.png",
+          "sha256": "00cbf7d8714e2b68d66e1ffcbfa32b35759b67b5cf5583e95099172d69eeab20"
+        }
+      }
+    },
+    {
+      "row": {
+        "task_id": "catalogue-03",
+        "app": "catalogue",
+        "difficulty": "medium",
+        "width": 1600,
+        "height": 900,
+        "status": "success",
+        "elapsed_seconds": 58.228901,
+        "attempted_actions": 2,
+        "action_errors": 0,
+        "error_category": null,
+        "protocol": "week8.screen_gated_stages.v1",
+        "runtime_status": "succeeded",
+        "runtime_error": "",
+        "caller_final_ok": true,
+        "accounting_complete": true,
+        "successful_input_actions": 2,
+        "oracle_state_ok": true,
+        "oracle_event_order_ok": true,
+        "unconfirmed_actions": 0,
+        "planning_calls": 2,
+        "model_requests": 2,
+        "case_directory": "catalogue-03_1600x900_a01",
+        "browser_version": "158.0.4370.61",
+        "recorded_utc": "2026-12-10T13:00:56.146855+00:00"
+      },
+      "verified_events": [
+        "catalogue_record_opened",
+        "catalogue_entry_shortlisted"
+      ],
+      "verified_state": {
+        "view": "tiles",
+        "filter": "all",
+        "selected_entry": "Amber Vase",
+        "shortlisted_entry": "Amber Vase",
+        "cleanup_flag": null,
+        "display": null,
+        "stage": "entry_shortlisted"
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "attempt": 1,
+          "button": "Amber Vase",
+          "before_observation_id": "obs-0001",
+          "plan_gate": "one_expected_click",
+          "runtime_status": "succeeded",
+          "attempted_actions": 1,
+          "unknown_actions": 0,
+          "request_count": 1,
+          "runtime_directory": "phase_01_attempt_01",
+          "after_observation_id": "obs-0002",
+          "outcome": "stage_confirmed"
+        },
+        {
+          "stage": 2,
+          "attempt": 1,
+          "button": "Add to shortlist",
+          "before_observation_id": "obs-0003",
+          "plan_gate": "one_expected_click",
+          "runtime_status": "succeeded",
+          "attempted_actions": 1,
+          "unknown_actions": 0,
+          "request_count": 2,
+          "runtime_directory": "phase_02_attempt_01",
+          "after_observation_id": "obs-0004",
+          "outcome": "stage_confirmed"
+        }
+      ],
+      "screenshots": {
+        "before": {
+          "file": "catalogue-03_before.png",
+          "sha256": "4311ad08b002a71d50ae6c7eb28f8c857e96770f9af3bce5ded8dbe57427c912"
+        },
+        "after": {
+          "file": "catalogue-03_after.png",
+          "sha256": "da050a32905bed678dfb764d9a1f30bc341e8daa2ca9026d117a9abd1a7c1a68"
+        }
+      }
+    }
+  ],
+  "staged_receipt": {
+    "completed_utc": "2026-12-10T13:00:56.648831+00:00",
+    "rows": 2,
+    "bridge_exit": 0,
+    "source_unchanged": true,
+    "runs_sha256": "36797538398c9d5fea39b327f06e5b39c1e2407039f75c787b5955eff17e470c"
+  }
+}

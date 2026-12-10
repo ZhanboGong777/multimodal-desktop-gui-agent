@@ -1,0 +1,185 @@
+{
+  "platform": "win32",
+  "status": "failed",
+  "model_requests": 0,
+  "fixture_pid": 38860,
+  "events": [
+    {
+      "event": "ready",
+      "pid": 38860,
+      "tk_window_id": 2362814,
+      "region": [
+        106,
+        140,
+        640,
+        420
+      ],
+      "mark": [
+        426,
+        244
+      ],
+      "entry": [
+        425,
+        299
+      ],
+      "scroll": [
+        426,
+        368
+      ],
+      "drag_start": [
+        289,
+        423
+      ],
+      "drag_end": [
+        562,
+        423
+      ]
+    },
+    {
+      "event": "clicked"
+    },
+    {
+      "event": "entry_focused"
+    },
+    {
+      "event": "typed",
+      "text": "week8 proof 731"
+    }
+  ],
+  "actions": [
+    {
+      "window": {
+        "pid": 38860,
+        "window_id": 2493708,
+        "dpi": 144
+      },
+      "receipt": {
+        "success": true,
+        "dry_run": false,
+        "action": {
+          "action_type": "click",
+          "x": 426,
+          "y": 244
+        },
+        "started_at": "2026-12-10T13:03:58.680936Z",
+        "finished_at": "2026-12-10T13:03:59.897650Z",
+        "metadata": {
+          "plan": {
+            "action_type": "click",
+            "x": 426,
+            "y": 244
+          }
+        }
+      }
+    },
+    {
+      "window": {
+        "pid": 38860,
+        "window_id": 2493708,
+        "dpi": 144
+      },
+      "receipt": {
+        "success": true,
+        "dry_run": false,
+        "action": {
+          "action_type": "click",
+          "x": 425,
+          "y": 299
+        },
+        "started_at": "2026-12-10T13:03:59.897650Z",
+        "finished_at": "2026-12-10T13:04:01.108659Z",
+        "metadata": {
+          "plan": {
+            "action_type": "click",
+            "x": 425,
+            "y": 299
+          }
+        }
+      }
+    },
+    {
+      "window": {
+        "pid": 38860,
+        "window_id": 2493708,
+        "dpi": 144
+      },
+      "receipt": {
+        "success": true,
+        "dry_run": false,
+        "action": {
+          "action_type": "type_text",
+          "text": "<redacted>"
+        },
+        "started_at": "2026-12-10T13:04:01.108659Z",
+        "finished_at": "2026-12-10T13:04:02.663474Z",
+        "metadata": {
+          "plan": {
+            "action_type": "type_text",
+            "text": "<redacted>"
+          }
+        }
+      }
+    },
+    {
+      "window": {
+        "pid": 38860,
+        "window_id": 2493708,
+        "dpi": 144
+      },
+      "receipt": {
+        "success": true,
+        "dry_run": false,
+        "action": {
+          "action_type": "scroll",
+          "x": 426,
+          "y": 368,
+          "scroll_amount": -2
+        },
+        "started_at": "2026-12-10T13:04:02.663474Z",
+        "finished_at": "2026-12-10T13:04:03.875332Z",
+        "metadata": {
+          "plan": {
+            "action_type": "scroll",
+            "x": 426,
+            "y": 368,
+            "scroll_amount": -2
+          }
+        }
+      }
+    }
+  ],
+  "window": {
+    "pid": 38860,
+    "window_id": 2493708,
+    "dpi": 144
+  },
+  "ocr_labels": [
+    "ACCEPTANCE LAB",
+    "Mark control",
+    "WING?"
+  ],
+  "ocr_engine": "tesseract",
+  "ocr_errors": [],
+  "screen_info": {
+    "screenshot_width": 640,
+    "screenshot_height": 420,
+    "control_width": 640,
+    "control_height": 420,
+    "monitor_index": 1,
+    "monitor_left": 106,
+    "monitor_top": 140,
+    "scale_x": 1.0,
+    "scale_y": 1.0
+  },
+  "monitors": [
+    {
+      "left": 0,
+      "top": 0,
+      "width": 2560,
+      "height": 1600,
+      "is_primary": true
+    }
+  ],
+  "error": "RuntimeError: No scrolled event from the test window",
+  "cleanup_exit_code": 1
+}
