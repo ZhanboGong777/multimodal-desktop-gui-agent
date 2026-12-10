@@ -450,7 +450,7 @@ candidate detection, annotation, text grounding, coordinate conversion, mouse /
 keyboard / drag control, safety executor, minimal run recording, three demo
 scripts and ten test files.
 
-Documentation: `Document/Week2/WORKLOG.md`,
+Documentation: [Week 2 development log](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/87f1cf2580b0476bb84ee21b6d50ca20a5125bc2/Document/Week2/WORKLOG.md),
 `Document/Week2/Week2_Experiment_Report.md`,
 `Document/Week2/Week2_Unit_Test_Report.md`.
 

@@ -75,10 +75,11 @@ def test_the_readme_states_the_size_of_the_suite_it_describes(
     collected: dict[str, int],
 ) -> None:
     total = sum(collected.values())
-    claimed = set(re.findall(r"(\d+) tests, ruff clean", README.read_text(encoding="utf-8")))
+    text = README.read_text(encoding="utf-8")
+    claimed = {int(count.replace(",", "")) for count in re.findall(r"([0-9][0-9,]*) 项测试通过", text)}
 
     assert claimed, "the README no longer states a test count"
-    assert claimed == {str(total)}, f"the README says {sorted(claimed)}; the suite has {total}"
+    assert claimed == {total}, f"the README says {sorted(claimed)}; the suite has {total}"
 
 
 def test_the_report_states_the_size_of_the_suite_it_describes(

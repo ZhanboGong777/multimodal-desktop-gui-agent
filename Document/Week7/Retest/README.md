@@ -51,11 +51,11 @@
 
 ## 复跑命令
 
-运行条件沿用 [Week 7 评测说明](../README.md)。在原评估检出目录执行第一条命令，在复测分支执行第二条。`$node` 指向 Node.js，`$playwright` 指向 Playwright 模块。每次为 `$out` 指定新的目录，审计命令要求两轮分别命名为 `baseline_001`、`baseline_002`、`candidate_001`、`candidate_002`。
+运行条件沿用 [Week 7 评测说明](../README.md)。第一条命令在[正式评测提交](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/tree/d327be7794fa4c1b505fc75cbab09dede64bf926)运行。其余命令使用[复测提交](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/tree/743751b871a3d8472a4cb408a5c0385229de48c5)。两边都用绝对路径设置 `$projectPython`、`$node` 和 `$playwrightModule`。在不同目录检出两个提交，但使用同一份 Node.js、Playwright 和内容相同的 OCR 配置。`$baselineCheckout` 指向正式评测的检出目录。四轮分别把 `$out` 设成 `$runsDirectory` 下的 `baseline_001`、`baseline_002`、`candidate_001`、`candidate_002`。给 `$auditJson` 和 `$rollingOut` 单独指定输出路径。
 
 ```powershell
-python -B scripts/week7_benchmark.py --out $out --node $node --playwright $playwright --width 1600 --task-id inventory-01 --task-id travel-05 --task-id board-01 --task-id catalogue-03
-python -B scripts/week7_benchmark.py --retest-candidate --out $out --node $node --playwright $playwright --width 1600 --task-id inventory-01 --task-id travel-05 --task-id board-01 --task-id catalogue-03
-python -B scripts/week7_retest_audit.py --baseline-root $baselineCheckout --runs-root $runsDirectory --out $auditJson
-python -B scripts/week7_retest_rolling.py --out $rollingOut --node $node --playwright $playwright
+& $projectPython -B scripts/week7_benchmark.py --out $out --node $node --playwright $playwrightModule --width 1600 --task-id inventory-01 --task-id travel-05 --task-id board-01 --task-id catalogue-03
+& $projectPython -B scripts/week7_benchmark.py --retest-candidate --out $out --node $node --playwright $playwrightModule --width 1600 --task-id inventory-01 --task-id travel-05 --task-id board-01 --task-id catalogue-03
+& $projectPython -B scripts/week7_retest_audit.py --baseline-root $baselineCheckout --runs-root $runsDirectory --out $auditJson
+& $projectPython -B scripts/week7_retest_rolling.py --out $rollingOut --node $node --playwright $playwrightModule
 ```

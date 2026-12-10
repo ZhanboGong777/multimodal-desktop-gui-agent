@@ -13,27 +13,33 @@
 
 ## 复跑
 
-在项目根目录，用已安装项目依赖的 Python 3.12 执行。下例 `$node` 和 `$playwright` 指向本机 Node.js 可执行文件和 Playwright 模块的绝对路径。Ollama 需已运行且持有固定摘要的模型。Tesseract 库及语言数据路径见 `configs/week6_role_models.yaml`。
+正式评测使用[固定提交](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/tree/d327be7794fa4c1b505fc75cbab09dede64bf926)。要按原配置复跑，先按[主 README](../../README.md#从源码开始)准备 Python 3.12、Node.js、Edge 和本机 Ollama，再修改 `configs/week6_role_models.yaml` 中的 Tesseract 路径。下例从 `PATH` 找 Node.js，并沿用安装时设置的 `$projectPython` 和 `$playwrightModule`。
 
 ```powershell
-python -u scripts/week7_benchmark.py --out ./outputs/week7-run --node $node --playwright $playwright
-python scripts/week7_audit.py --campaign ./outputs/week7-run --out ./outputs/week7-audit.json
-python scripts/week7_summarize.py --input ./outputs/week7-run/runs.jsonl --output-directory ./outputs/week7-summary
+git fetch origin d327be7794fa4c1b505fc75cbab09dede64bf926
+git switch --detach d327be7794fa4c1b505fc75cbab09dede64bf926
 ```
 
-使用带 Pillow 和 python-docx 的工作区 Python 执行图表和报告命令。图表默认使用 Windows 的微软雅黑，复跑者也可用 `--font` 指定支持中文的字体。
+```powershell
+$node = (Get-Command node.exe -CommandType Application -ErrorAction Stop).Source
+& $projectPython -u scripts/week7_benchmark.py --out ./outputs/week7-run --node $node --playwright $playwrightModule
+& $projectPython scripts/week7_audit.py --campaign ./outputs/week7-run --out ./outputs/week7-audit.json
+& $projectPython scripts/week7_summarize.py --input ./outputs/week7-run/runs.jsonl --output-directory ./outputs/week7-summary
+```
+
+图表需要 Pillow。若要生成 Word 报告，先运行 `& $projectPython -m pip install python-docx`。图表默认用微软雅黑，可通过 `--font` 指定本机支持中文的字体。
 
 ```powershell
-python scripts/week7_plot.py --summary ./outputs/week7-summary/summary.json --output-directory ./outputs/week7-charts
+& $projectPython scripts/week7_plot.py --summary ./outputs/week7-summary/summary.json --output-directory ./outputs/week7-charts
 ```
 
 如需重新生成当周 Word 报告，请改在 [正式评测提交](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/tree/d327be7794fa4c1b505fc75cbab09dede64bf926) 的源码目录运行下列命令。原 Markdown 需要读取同目录中的本地图。
 
 ```powershell
-python scripts/week7_render_report.py ./Document/Week7/Week7_系统全面评估报告.md ./outputs/Week7_系统全面评估报告.docx
+& $projectPython scripts/week7_render_report.py ./Document/Week7/Week7_系统全面评估报告.md ./outputs/Week7_系统全面评估报告.docx
 ```
 
-在新目录启动正式评测。基础设施中断时可对原命令追加 `--resume`。恢复会核对模型、评测代码和任务清单，保留已提交的任务行及中断前的现场文件。正式结果保留任务级失败和阻断。`--task-id` 和 `--width` 用于独立试跑。
+在新目录启动正式评测。中断后，只有配置一致、最终 `runs.jsonl` 尚未生成且输出目录没有 `active.lock` 时，才可在原命令追加 `--resume`。恢复会核对模型、代码和任务清单，保留已完成的任务记录。正式结果保留任务级失败和阻断。`--task-id` 和 `--width` 用于独立试跑。
 
 ## 评分
 
@@ -51,7 +57,7 @@ python scripts/week7_render_report.py ./Document/Week7/Week7_系统全面评估�
 
 [重复评测与改进试验](Retest/README.md) 记录了四项任务的两轮对照及候选配置。
 
-完整逐案截图和运行日志随报告以 ZIP 分发。可用以下 SHA-256 核对收到的文件。
+仓库提供上面列出的逐条结果、统计与审计摘要。两份原始证据 ZIP 另行保存，收到副本后可用以下 SHA-256 核对。
 
 | 证据文件 | SHA-256 |
 | --- | --- |

@@ -578,7 +578,7 @@ Code: the dataset adapters and schema, the preparation CLI, the model interface
 with three interchangeable backends, the planning module, three demonstration
 scripts, ten test files and updated configuration.
 
-Documents: this report, `Document/Week3/WORKLOG.md` and
+Documents: this report, [Week 3 development log](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/87f1cf2580b0476bb84ee21b6d50ca20a5125bc2/Document/Week3/WORKLOG.md) and
 `Document/Week3/Week3_Dataset_Notes.md`.
 
 ## 12. Next week plan
