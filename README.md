@@ -2,7 +2,7 @@
 
 输入一条任务指令后，程序截取当前画面，用 OCR 找到文字和位置，再让本机 Ollama 中的 Qwen3-VL 选择要操作的控件。程序执行点击后，重新检查画面、应用状态和事件顺序。演示在独立的 Edge 测试页面上运行，项目也提供 Windows 原生桌面入口。
 
-- [结项报告（PDF）](Document/Week8/Week8_项目结项报告.pdf)
+- [结项报告（PDF）](Document/Week8/Week8项目结项报告.pdf)
 - [系统演示（MP4）](Document/Week8/Week8_系统演示视频.mp4)
 - [演示、回放与计时](Document/Week8/README.md)
 - [原生输入与多步任务补测](Document/Week8/supplement/README.md)
