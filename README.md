@@ -57,7 +57,7 @@ Copy-Item 'Document/Week6/resources/tesseract/*.traineddata' $ocrData
 2. 在面板选「把看板切到专注视图」并开始。模型从屏幕选中 `Focus view`，项目执行器在隔离页面内点击。看终态文字、应用状态和事件顺序三项核对结果。可勾选「同时打开 Edge」查看独立窗口。
 3. 多步可选「把琥珀花瓶加入候选名单」或「保存 Harbor Walk 行程」。预设阶段给出每一步待验证的状态。模型按新截图选择控件，程序在严格条件下有限重试。
 
-运行记录默认写到 `outputs/week8-demo/`。保存的案例可用 `--replay` 打开，参数是类似 `catalogue-03_1024x768_a01` 的案例目录，须保留其上一级的回执；面板会标记「已保存回放」。演示程序仅与本机的独立测试页面交互，不控制用户正在使用的浏览器页面。原生桌面 CLI 的行为与确认步骤见后文。
+运行记录默认写到 `outputs/week8-demo/`。保存的案例可用 `--replay` 打开，参数是面板支持的 1024 × 768 单任务案例目录，例如 `catalogue-03_1024x768_a01`。上一级目录须保留 `receipt.json` 和 `runs.jsonl`。面板会标记「已保存回放」。演示程序仅与本机的独立测试页面交互，不控制用户正在使用的浏览器页面。原生桌面 CLI 的行为与确认步骤见后文。
 
 ```powershell
 & $projectPython scripts/week8_profile.py --out ./outputs/board-repeat --playwright $playwrightModule
@@ -114,6 +114,6 @@ $env:PYTHONUTF8 = '1'
 | Tesseract DLL 可以加载，语言文件缺失 | 检查 YAML 下的 `tesseract_tessdata_dir` 和 `eng.traineddata`、`chi_sim.traineddata` |
 | 模型未装、连不上或摘要不符 | 确认本机 Ollama 正常运行，通过 `ollama list` 查看名称，再看预检的摘要提示 |
 | 页面打开但任务未通过 | 查看面板显示的屏幕、应用状态、事件顺序和动作回执。长等待与终态未通过分别判断 |
-| 回放无画面或未验收 | 解压时保留同级日志、截图及上一级回执。使用完整案例目录启动回放 |
+| 回放无画面或未验收 | 解压时保留案例内日志和截图，以及上一级的 `receipt.json` 和 `runs.jsonl`。使用完整案例目录启动回放 |
 
 项目代码以 [MIT 许可证](LICENSE)发布。OCR 文件许可证见[资源目录](Document/Week6/resources/tesseract/LICENSE)。
