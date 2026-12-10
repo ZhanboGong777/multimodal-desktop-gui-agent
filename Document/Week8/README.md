@@ -36,7 +36,7 @@
 & $projectPython scripts/week8_demo.py --replay "./outputs/week8-demo/运行目录/catalogue-03_1024x768_a01"
 ```
 
-把 `运行目录` 换成本机保存的目录。截图缺失、损坏、尺寸不对、前后相同，或记录与所选任务不符时，面板会把该回放标为验收失败。视频中的展品部分使用了一次实际运行的回放。
+把 `运行目录` 换成本机保存的目录。截图缺失、损坏、尺寸不对、前后相同，或记录与所选任务不符时，面板会把该回放标为验收失败。视频节选了看板的实际运行，并用已保存的截图回放展品和行程的操作。
 
 ```powershell
 & $projectPython scripts/week8_profile.py --out ./outputs/board-repeat --playwright $playwrightModule
