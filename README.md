@@ -1,15 +1,31 @@
 # 基于多模态大模型的桌面 GUI 智能体
 
-系统从屏幕截图识别控件，调用视觉模型生成操作，经项目执行器派发鼠标或键盘输入，再读取新画面并校验目标状态。第八周交付包含源码、测试、配置、演示面板和复现说明。结项报告和演示视频随提交材料提供。
+系统从屏幕截图识别控件，调用视觉模型生成操作，经项目执行器派发鼠标或键盘输入，再读取新画面并校验目标状态。这是 Week 8 交付分支，包含源码、测试、配置、演示面板和复现说明。
+
+## 交付材料
+
+- [Week 8 结项报告（PDF）](Document/Week8/Week8_项目结项报告.pdf)
+- [Week 8 系统演示（下载 MP4）](Document/Week8/Week8_系统演示视频.mp4)
+- [Week 8 演示和复现说明](Document/Week8/README.md)
+- [Week 6 实验报告（PDF）](Document/Week6/Week6_实验报告.pdf)
+- [Week 7 实验报告（PDF）](Document/Week7/Week7_实验报告.pdf)
 
 ## 从源码开始
 
 第八周演示在 Windows 11 / Python 3.12 上验收。项目 Python 包支持 3.11–3.13。演示还需要本机 Node.js、Playwright、Microsoft Edge、Tesseract 5 和 Ollama。Windows 原生窗口输入与隔离 Edge 演示使用不同的执行后端。
 
-解压交付的源码 ZIP，在包含 README 的目录打开 PowerShell。
+可以在本分支的 **Code → Download ZIP** 下载源码，也可以在 PowerShell 执行以下命令。
 
 ```powershell
-py -3.12 -m venv .venv
+git clone --branch codex/week8-submission --single-branch --depth 1 https://github.com/ZhanboGong777/multimodal-desktop-gui-agent.git
+Set-Location multimodal-desktop-gui-agent
+```
+
+在仓库根目录确认当前 `python` 指向 Python 3.12，再创建虚拟环境。如果电脑装了 Windows Python 启动器，也可用 `py -3.12 -m venv .venv`。
+
+```powershell
+python --version
+python -m venv .venv
 $projectPython = '.\.venv\Scripts\python.exe'
 & $projectPython -m pip install -r requirements.txt
 & $projectPython -m pip install -e .
@@ -19,16 +35,15 @@ $playwrightModule = (Resolve-Path ./.demo-deps/node_modules/playwright).Path
 
 如果使用已安装的 Playwright，可在下列命令中传入 `--playwright <模块目录>`。Node 不在 `PATH` 时，用 `--node <node.exe 的路径>`。项目直接调用已安装的 Edge。自定义安装路径时可在本次终端设置 `WEEK7_EDGE_EXECUTABLE`。
 
-将仓库提供的两份 OCR 语言文件复制到英文、无空格的目录。在 `configs/week6_role_models.yaml` 中把 `tesseract_tessdata_dir` 指到该目录，把 `tesseract_library_path` 指到本机 Tesseract 的 C API DLL。配置示例使用 `D:/week6-full-ocr/tessdata` 和 `C:/Program Files/Tesseract-OCR/libtesseract-5.dll`。
+安装 Tesseract 5 后，将仓库提供的两份语言文件复制到下方目录。编辑 `configs/week6_role_models.yaml` 中 `perception.ocr` 下的两个字段。把 `tesseract_tessdata_dir` 改为 `C:/gui-agent-tessdata`，并确认 `tesseract_library_path` 指向本机的 C API DLL，常见路径为 `C:/Program Files/Tesseract-OCR/libtesseract-5.dll`。
 
 ```powershell
 $ocrData = 'C:/gui-agent-tessdata'
 New-Item -ItemType Directory -Path $ocrData -Force | Out-Null
 Copy-Item 'Document/Week6/resources/tesseract/*.traineddata' $ocrData
-ollama pull qwen3-vl:8b-instruct
 ```
 
-打开本机 Ollama（默认 `http://127.0.0.1:11434`）。已有服务可直接使用。演示预检会核对 `qwen3-vl:8b-instruct` 的完整摘要 `70e58e37beb15464e19aa903dedb2cba828b89c0fb186f75ff2738c7347b96eb`。若同名模型的摘要不同，请用评测时的版本复现。安装和配置问题均可通过预检查看。
+打开本机 Ollama，服务默认地址为 `http://127.0.0.1:11434`。服务启动后可用 `ollama pull qwen3-vl:8b-instruct` 安装模型。演示预检会核对 `qwen3-vl:8b-instruct` 的完整摘要 `70e58e37beb15464e19aa903dedb2cba828b89c0fb186f75ff2738c7347b96eb`。若同名模型的摘要不同，请用评测时的版本复现。安装和配置问题均可通过预检查看。
 
 ## 演示与复现
 
@@ -61,6 +76,9 @@ ollama pull qwen3-vl:8b-instruct
 
 将示例中的 `<run-id>` 替换为本次运行目录。`--validate-only` 只检查配置和输入。普通桌面 CLI 默认 dry-run，仍可能观察屏幕并调用配置的模型。`--execute` 会实际输入，需要用户在交互终端确认。建议先在专用测试窗口练习。脚本将未知输入和已确认动作分别记录，避免把结果未知的动作自动重发。
 
+- [第 1 周安装与双端配置](Document/Week1/Week1_Development_Environment_and_Dual_Device_Workflow.md)
+- [第 2 周感知实验](Document/Week2/Week2_Experiment_Report.md)
+- [第 3 周数据与规划实验](Document/Week3/Week3_Experiment_Report.md)
 - [第 4 周运行说明](Document/Week4/Week4_Usage.md)
 - [第 5 周训练复现](Document/Week5/Reproduction.md) 与 [C11 适配器说明](artifacts/week5/c11/README.md)。适配器依赖另行准备的 Qwen2.5-VL-3B 基座和实验数据，与 Ollama 演示使用的模型分开。
 - [第 6 周原生任务、状态监看和 OCR](Document/Week6/README.md)
@@ -68,10 +86,11 @@ ollama pull qwen3-vl:8b-instruct
 
 ## 检查与目录
 
-测试收集与静态检查记录为 `3857 tests, ruff clean`。当次全量运行通过 3,856 项，另有 1 项 README 测试数量校验失败。补齐数量后，4 项文档一致性检查均通过。
+本分支在 Windows 11 / Python 3.12 的 UTF-8 环境中通过了全部 3,857 项测试，Ruff 检查通过（`3857 tests, ruff clean`）。全量回归需要 PyTorch，安装方式见 [PyTorch 官方说明](https://pytorch.org/get-started/locally/)。
 
 ```powershell
 & $projectPython -m pip install -r requirements-dev.txt -r requirements-agent.txt
+$env:PYTHONUTF8 = '1'
 & $projectPython -m pytest -q
 & $projectPython -m ruff check .
 ```
@@ -85,7 +104,7 @@ ollama pull qwen3-vl:8b-instruct
 | `Document/` | 周报、说明、演示任务、复现夹具和 OCR 语言文件 |
 | `artifacts/week5/c11/` | 提交过的 LoRA 适配器、配置和摘要 |
 
-历史原始截图、逐案运行日志和归档版报告在[演示基线归档](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/tree/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document)和[第七周报告分支](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/tree/codex/week7-retest/Document/Week7)。交付分支保留运行及测试所需资料。`outputs/`、虚拟环境和下载的模型由各自机器单独管理。
+本分支保留运行、验证和阅读报告所需的文件。运行记录默认写到 `outputs/`。历史逐案记录可从 [Week 6 使用说明](Document/Week6/README.md)和 [Week 7 评测说明](Document/Week7/README.md)中的历史链接查看。
 
 ## 常见问题
 

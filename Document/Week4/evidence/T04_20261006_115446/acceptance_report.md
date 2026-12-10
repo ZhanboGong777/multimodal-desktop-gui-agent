@@ -61,7 +61,7 @@ $env:PYTHONUNBUFFERED = '1'
 & .\.venv\Scripts\python.exe scripts\week4_agent_cli.py --case T04 --provider openai_compatible --model qwen2.5vl:7b --base-url http://127.0.0.1:11434/v1 --execute --task-timeout 1800 --ocr-engine paddleocr --ocr-min-confidence 0.3
 ```
 
-CLI 退出码为 **1**。下列为全部终端文本，移除了控制台 ANSI 显示控制码，保留终端实际换行；含控制码的逐字原记录为 `terminal_raw.txt`。末尾 note 在控制台发生换行及光标定位，规范的完整停止原因见第 4 节 JSON 字段。
+CLI 退出码为 **1**。下列为全部终端文本，移除了控制台 ANSI 显示控制码，保留终端实际换行；交付分支提供整理后的 `terminal_text.txt`。末尾 note 在控制台发生换行及光标定位，规范的完整停止原因见第 4 节 JSON 字段。
 
 ```text
   platform   : win32

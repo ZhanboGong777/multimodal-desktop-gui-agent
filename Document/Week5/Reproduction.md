@@ -2,7 +2,7 @@
 
 ## 环境
 
-只检查交付完整性时可直接运行`python scripts/week5_verify_submission.py`，无需安装ML依赖；这项哈希检查不重新证明模型质量或桌面成功。
+在 Week 5 原交付分支 `week5-submission` 的 `d180710` 检出目录运行 `python scripts/week5_verify_submission.py`，可核对该提交的文件哈希。此项检查只需要 Python 标准库。
 
 使用Python 3.12和独立虚拟环境。原实验记录的版本为torch 2.14.0+cu126、transformers 4.57.6、peft 0.18.1、accelerate 1.12.0、bitsandbytes 0.49.0、Pillow 12.3.0。`requirements-week5.txt`固定Python依赖，CUDA版PyTorch按目标机器单独安装。CPU测试不需要下载基座模型。
 

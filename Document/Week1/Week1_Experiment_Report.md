@@ -53,7 +53,7 @@ The MacBook does not support NVIDIA CUDA, so the Mac environment uses PyTorch MP
 
 ## 4. Technical Research Summary
 
-This week covered GUI agent technologies, representative approaches, and key technical issues. See [Week1_GUI_Agent_Technical_Research.md](../Week1_GUI_Agent_Technical_Research.md) for the full report.
+This week covered GUI agent technologies, representative approaches, and key technical issues. See [Week1_GUI_Agent_Technical_Research.md](Week1_GUI_Agent_Technical_Research.md) for the full report.
 
 ## 5. Development Environment and Project Initialization
 
@@ -67,7 +67,7 @@ The following environment and engineering tasks were completed:
 6. Added environment, screen-perception, image-processing, and desktop-control test scripts.
 7. Configured PyTorch CUDA on the Windows Y9000P and verified GPU detection and basic GPU computation.
 
-See [Week1_Development_Environment_and_Dual_Device_Workflow.md](../Week1_Development_Environment_and_Dual_Device_Workflow.md) for environment details and verification results.
+See [Week1_Development_Environment_and_Dual_Device_Workflow.md](Week1_Development_Environment_and_Dual_Device_Workflow.md) for environment details and verification results.
 
 ## 6. Experimental Process and Results
 

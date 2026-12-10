@@ -2,7 +2,7 @@
 
 本周以 Week 6 的提交 `02f21b2788650e77b2e2eaf271cf5c77625f0aa5` 为基线。任务集包含 20 个界面操作任务，每个任务在 1024 × 768 和 1600 × 900 两种视口各运行一次。四个应用为库存管理、行程规划、任务看板和展品目录，分别维护独立的状态和事件记录。
 
-报告的公开记录使用相对路径或工具名称表示实验目录和依赖位置。结果、计数、收据及源码摘要沿用原实验记录。
+本目录收录[第 7 周提交版 PDF](Week7_实验报告.pdf)。下文的运行说明和逐条记录对应当周正式评测与复测。
 
 ## 运行条件
 
@@ -25,6 +25,11 @@ python scripts/week7_summarize.py --input ./outputs/week7-run/runs.jsonl --outpu
 
 ```powershell
 python scripts/week7_plot.py --summary ./outputs/week7-summary/summary.json --output-directory ./outputs/week7-charts
+```
+
+如需重新生成当周 Word 报告，请改在 [正式评测提交](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/tree/d327be7794fa4c1b505fc75cbab09dede64bf926) 的源码目录运行下列命令。原 Markdown 需要读取同目录中的本地图。
+
+```powershell
 python scripts/week7_render_report.py ./Document/Week7/Week7_系统全面评估报告.md ./outputs/Week7_系统全面评估报告.docx
 ```
 
@@ -38,7 +43,7 @@ python scripts/week7_render_report.py ./Document/Week7/Week7_系统全面评估�
 
 ## 评估报告和数据
 
-- [系统全面评估报告 PDF](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/Week7_%E7%B3%BB%E7%BB%9F%E5%85%A8%E9%9D%A2%E8%AF%84%E4%BC%B0%E6%8A%A5%E5%91%8A.pdf) · [Word](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/Week7_%E7%B3%BB%E7%BB%9F%E5%85%A8%E9%9D%A2%E8%AF%84%E4%BC%B0%E6%8A%A5%E5%91%8A.docx) · [Markdown](Week7_系统全面评估报告.md)
+- [第 7 周提交版 PDF](Week7_实验报告.pdf) · [历史实验记录](Week7_系统全面评估报告.md)
 - [20 项任务清单](tasks.json) · [40 次逐条记录](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/runs.csv) · [分组指标](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/grouped_metrics.csv) · [独立审计](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/audit.json)
 - [应用和视口的成功率及执行器错误率](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/charts/outcomes_by_app_viewport.png) · [难度和视口的平均耗时](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/blob/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week7/results/charts/elapsed_by_difficulty_viewport.png)
 

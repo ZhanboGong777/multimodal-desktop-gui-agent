@@ -1,6 +1,10 @@
 # Week 6 使用说明
 
+[Week 6 实验报告（PDF）](Week6_实验报告.pdf)是本交付分支收录的正式报告。下面保留当周的使用说明和历史验收结果。
+
 系统版本为 `2.1.0`，分支为 `codex/week6-full-requirements`。同一286份源码已通过正常与故障恢复两组受控窗口验收。完整回归3803项通过，pytest 664.89秒，pytest与Ruff实际退出码均为0。实际过程和限制见报告及原始记录。
+
+早期 v2.0 发布清单与当时的文件哈希见 [Week 6 历史交付](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/tree/codex/week6-delivery/Document/Week6)。DELIVERY_MANIFEST.json 和 IMPLEMENTATION_STATUS.json 记录的是历史阶段。
 
 ## 任务分解与执行
 
@@ -20,8 +24,9 @@
 
 ```powershell
 python -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
-.venv/Scripts/python.exe -m pip install -e .
+$projectPython = '.\.venv\Scripts\python.exe'
+& $projectPython -m pip install -r requirements.txt
+& $projectPython -m pip install -e .
 ```
 
 ## 首次运行
@@ -29,8 +34,8 @@ python -m venv .venv
 先在源码根目录检查输入。`--validate-only` 不调用模型、截屏或输入，也不创建运行目录：
 
 ```powershell
-python scripts/week6_agent_cli.py --instruction "Prepare the GREEN report for project ALPHA, review it and commit it locally in Week6 Local Lab" --expect-text "LOCAL COMPLETE" --expect-text "Project ALPHA" --expect-text "Theme GREEN" --validate-only
-python scripts/week6_agent_cli.py --workflow configs/week6_example_workflow.json --validate-only
+& $projectPython scripts/week6_agent_cli.py --instruction "Prepare the GREEN report for project ALPHA, review it and commit it locally in Week6 Local Lab" --expect-text "LOCAL COMPLETE" --expect-text "Project ALPHA" --expect-text "Theme GREEN" --validate-only
+& $projectPython scripts/week6_agent_cli.py --workflow configs/week6_example_workflow.json --validate-only
 ```
 
 实际模型依赖本机 Ollama 服务和 `qwen3-vl:8b-instruct`。本轮固定 digest 为 `70e58e37beb15464e19aa903dedb2cba828b89c0fb186f75ff2738c7347b96eb`；复现时应核对完整 digest，标签本身不能保证字节不变。任务分解和动作规划均使用该模型；`--text-model`可显式指定任务分解模型，两层共用预算。模型权重不在 wheel 或源码包中，也不是 Week 5 C11 adapter。
@@ -38,7 +43,7 @@ python scripts/week6_agent_cli.py --workflow configs/week6_example_workflow.json
 ```powershell
 ollama pull qwen3-vl:8b-instruct
 $env:GUI_AGENT_API_KEY = "ollama-local"
-python scripts/week6_agent_cli.py --config configs/week6_role_models.yaml --instruction "Prepare the GREEN report for project ALPHA, review it and commit it locally in Week6 Local Lab" --expect-text "LOCAL COMPLETE" --expect-text "Project ALPHA" --expect-text "Theme GREEN" --provider openai_compatible --base-url http://127.0.0.1:11434/v1 --model qwen3-vl:8b-instruct --text-model qwen3-vl:8b-instruct --planning-attempts 24 --model-requests 32 --max-actions 20 --task-timeout 7200
+& $projectPython scripts/week6_agent_cli.py --config configs/week6_role_models.yaml --instruction "Prepare the GREEN report for project ALPHA, review it and commit it locally in Week6 Local Lab" --expect-text "LOCAL COMPLETE" --expect-text "Project ALPHA" --expect-text "Theme GREEN" --provider openai_compatible --base-url http://127.0.0.1:11434/v1 --model qwen3-vl:8b-instruct --text-model qwen3-vl:8b-instruct --planning-attempts 24 --model-requests 32 --max-actions 20 --task-timeout 7200
 ```
 
 这条命令默认为 dry-run，仍会观察界面并调用模型。真实输入需添加 `--execute`，并在交互终端逐计划确认，没有 `--yes`。CLI 的生产输入后端与本轮专用窗口 Sky 桥接验收是两个派发环境。既有输出目录不能覆盖，旧日志不会自动触发恢复。
@@ -53,11 +58,13 @@ Windows 示例依赖 `C:/Program Files/Tesseract-OCR/libtesseract-5.dll`、其�
 
 新留出含 8 张完整标注合成画面、64 个文字标签和 48 个矩形。候选文字 F1 为 93.6508%；持久化路径的两批预热完整帧中位数分别为 108.291、109.888 ms。完整帧口径从 PNG 解码到预处理、OCR 及坐标/轮廓输出，不含系统截屏、模型和输入。冷启动仍比英文基线慢。另有一张真实保存图的配对测量，其标注区域各方案均识别 5/5 标签、2/2 按钮，没有准确率提升；持久化路径也不普遍快于英文路径。
 
+完整的性能采样和分析输出可在 [Week 6 历史性能记录](https://github.com/ZhanboGong777/multimodal-desktop-gui-agent/tree/5f13c19b89c099a2c1fa86eaa5df03f6d781c229/Document/Week6/results/perception_benchmark) 查看。交付分支保留回归测试用的截图、清单和基线实现。
+
 ## 状态与证据
 
 ```powershell
-python -S scripts/week6_status.py --run-dir outputs/week6/your_run_id
-python -S scripts/week6_status.py --run-dir outputs/week6/your_run_id --watch --interval 1
+& $projectPython -S scripts/week6_status.py --run-dir outputs/week6/your_run_id
+& $projectPython -S scripts/week6_status.py --run-dir outputs/week6/your_run_id --watch --interval 1
 ```
 
 状态包含当前目标、累计已验证目标数、当前计划总数、动作与规划用量。顶层转发活动子任务的计数，完成数只来自外层验证台账。更新由事件触发；长模型等待可能显示 stale，不能因此推断进程退出。

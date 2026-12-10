@@ -2,22 +2,28 @@
 
 面板展示四个环节：屏幕感知、模型规划、项目执行和结果验证。屏幕条件、应用状态、应用事件和运行回执一致时才显示成功。演示用本地 Ollama 和项目自己的浏览器执行器。
 
+## 交付材料
+
+- [结项报告（PDF）](Week8_项目结项报告.pdf)
+- [系统演示（下载 MP4）](Week8_系统演示视频.mp4)
+- [源码安装和依赖配置](../../README.md#从源码开始)
+
 ## 启动与预检
 
 在仓库根目录，用已装项目依赖的 Python 执行这条命令。启动器检查 Python、Node.js、Playwright、Edge、Tesseract 和本地 Ollama 模型，全部通过后自动打开面板。预检不启动浏览器、不调模型推理，也不会下载安装依赖。
 
 ```powershell
-python scripts/week8_demo.py
+& $projectPython scripts/week8_demo.py --playwright $playwrightModule
 ```
 
-如果只想检查环境，运行 `python scripts/week8_demo.py --preflight`，可以在 JSON 中看到每项的结果。一般无需手填路径，也可用 `--node <可执行文件>` 和 `--playwright <模块目录>` 覆盖自动发现。Edge 路径可由 `WEEK7_EDGE_EXECUTABLE` 指定。OCR 和固定模型版本见 [Week 7 的运行条件](../Week7/README.md)。换机时，按 `configs/week6_role_models.yaml` 配置 Tesseract DLL 和语言文件。传入 `--no-open` 会只显示面板地址。
+按根目录 README 设置 `$projectPython` 和 `$playwrightModule`，然后在仓库根目录运行命令。加 `--preflight` 可以只检查环境，结果以 JSON 输出。也可以用 `--node <可执行文件>` 指定 Node.js 路径，由 `WEEK7_EDGE_EXECUTABLE` 指定 Edge 路径。Tesseract DLL、语言文件和固定模型摘要见[安装说明](../../README.md#从源码开始)。加 `--no-open` 会在终端给出面板地址。
 
-## 换机彩排
+## 新环境验证
 
 在新电脑上准备 Python 3.12 和 `requirements.txt` 所列依赖，再按上面的说明准备 Playwright、Edge、OCR 路径和固定 Ollama 模型。先跑 `--preflight` 定位安装问题，然后运行冒烟测试。
 
 ```powershell
-python scripts/week8_demo.py --smoke
+& $projectPython scripts/week8_demo.py --smoke --playwright $playwrightModule
 ```
 
 冒烟测试使用实际安装的 Edge 打开隔离的本地看板，截取一帧，由项目 Tesseract OCR 核对 `Board overview` 和 `Focus view`，并验证浏览器桥接退出。加 `--headed` 可以短暂看到独立的 Edge 窗口。测试不点击控件、不调用模型推理。若失败，JSON 和证据目录会指出卡在启动、截图 OCR 或退出中的哪步。默认把 `report.json`、截图和浏览器日志写到 `outputs/week8-demo/smoke_*`，也可用 `--out` 指定位置。
@@ -34,24 +40,26 @@ python scripts/week8_demo.py --smoke
 | 把琥珀花瓶加入候选名单 | 打开展品后从新截图确认详情页，再加入候选。 |
 | 保存 Harbor Walk 行程 | 打开行程、建草稿、加入游览项目、保存四步，每步重新读屏。 |
 
-多步场景的阶段和可核对文字由演示任务预先定义，模型从当时屏幕选择控件，项目完成点击。空计划或规划请求失败只有在零已派发动作、零未知输入且新截图仍在原阶段时才重试一次。点击已发出但新画面未确认下一阶段、输入结果未知或计划越出当前任务时，程序会停止。这一路线通过 `--staged-recovery` 选用，跟随各任务原有总时限和请求预算。Week 7 的历史评估继续按各自版本、配置和证据复核。
+多步场景的阶段和可核对文字由演示任务预先定义，模型从当时屏幕选择控件，项目完成点击。空计划或规划请求失败只有在零已派发动作、零未知输入且新截图仍在原阶段时才重试一次。点击已发出但新画面未确认下一阶段、输入结果未知或计划越出当前任务时，程序会停止。面板会自动为多步演示启用这套恢复逻辑，沿用各任务原有的总时限和请求预算。Week 7 的历史评估继续按各自版本、配置和证据复核。
 
 ## 已保存回放
 
 回放打开同一个面板，并标注「已保存回放」。传入已完成的单任务运行下的案例目录，保留上一级的运行回执与记录。截图缺失、损坏、尺寸不符、前后重复，或结果归属与该任务不一致时，面板会标记验收失败。
 
 ```powershell
-python scripts/week8_demo.py --replay ./outputs/week8-demo/<运行目录>/catalogue-03_1024x768_a01
+& $projectPython scripts/week8_demo.py --replay "./outputs/week8-demo/运行目录/catalogue-03_1024x768_a01"
 ```
 
-可在相同任务和分辨率下继续比较冷暖启动与传图开销。扩大原生 Windows 验收时优先补键盘录入、多步确认和不同显示缩放。
+把示例中的 `运行目录` 换成本机保存的目录名。交付视频中的展品部分使用已通过核验的实际运行回放。
 
-## 交付检查
+## 验证记录
 
 | 项目 | 本轮结果 |
 | --- | --- |
 | Windows 源码安装 | 从源码快照解压，在独立 Python 3.12 环境按依赖文件安装，并实际构建和安装 wheel |
 | 模块及演示入口 | 源码目录外可导入 2.1.0。Edge 截图和 Tesseract OCR 冒烟通过。原生工作流示例通过 `--validate-only` |
+| 工程回归 | Windows / Python 3.12，开启 UTF-8 后 3,857 项全部通过。Ruff 检查通过 |
+| 交付分支看板复验 | 本地模型 1 次请求、项目执行器 1 次点击，画面、状态和事件顺序均通过 |
 | 看板实录 | 本地模型 1 次请求，项目执行器 1 次点击，画面、状态和事件顺序均通过 |
 | 展品、行程 | 保存的彩排分别有 2 次、4 次确认点击。展品实际运行的阶段画面收录于视频 |
 | 同题重复计时 | 两次均通过，端到端 29.970 / 29.745 秒。模型调用记录耗时为 24.171 / 23.766 秒，包含客户端处理和响应等待。两次开始前模型都已驻留 |
