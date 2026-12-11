@@ -30,13 +30,13 @@
 
 ## 回放与计时
 
-回放用保存下来的截图和记录，命令会直接打开带「已保存回放」标记的面板，回放无需启动 Ollama。选择面板支持的三项任务之一，案例尺寸为 1024 × 768。保留案例目录里的 `row.json`、截图和日志，以及上一级的 `receipt.json` 和 `runs.jsonl`。
+先在演示面板完整跑完一项任务，再从 `outputs/week8-demo/` 找到那次运行。请原样保留整个运行目录，回放时将其中 1024 × 768 的案例目录传给 `--replay`。面板会标记「已保存回放」，无需启动 Ollama。手头没有运行记录时，可以先看上面的演示视频。
 
 ```powershell
 & $projectPython scripts/week8_demo.py --replay "./outputs/week8-demo/运行目录/catalogue-03_1024x768_a01"
 ```
 
-把 `运行目录` 换成本机保存的目录。截图缺失、损坏、尺寸不对、前后相同，或记录与所选任务不符时，面板会把该回放标为验收失败。视频节选了看板的实际运行，并用已保存的截图回放展品和行程的操作。
+把 `运行目录` 换成本机保存的目录。截图缺失、损坏、尺寸不对、前后相同，或记录与所选任务不符时，面板会把该回放标为验收失败。视频保留了看板运行中的等待，展品和行程用当时保存的画面回放。
 
 ```powershell
 & $projectPython scripts/week8_profile.py --out ./outputs/board-repeat --playwright $playwrightModule

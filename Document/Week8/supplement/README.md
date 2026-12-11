@@ -23,7 +23,9 @@ Debian 容器在 1024 × 768 和 1600 × 900 的 X11 虚拟显示器上完成了
 
 ## 复验入口
 
-Windows 可在仓库根目录启动下列脚本。脚本会打开测试窗，输入前核对窗口和坐标。在未锁屏的桌面运行，中途保持测试窗在前台。此脚本用 `tesseract.exe` 做 OCR，须能从 `PATH` 找到该程序，且 `tesseract --list-langs` 包含 `eng`。输出目录须为新目录。
+Windows 和浏览器复验先按[安装说明](../../../README.md#从源码开始)配置环境，再在仓库根目录运行对应的命令。
+
+Windows 可启动下列脚本。脚本会打开测试窗，输入前核对窗口和坐标。在未锁屏的桌面运行，中途保持测试窗在前台。此脚本用 `tesseract.exe` 做 OCR，须能从 `PATH` 找到该程序，且 `tesseract --list-langs` 包含 `eng`。输出目录须为新目录。
 
 ```powershell
 tesseract --list-langs
@@ -45,7 +47,7 @@ docker run --rm --init --network none -e WEEK8_X11_SIZE=1024x768x24 `
 
 若要复验一次模型选控件，先启动容器可访问的宿主 Ollama，并准备根目录 README 指定的模型。把显示尺寸设为 `1600x900x24`，删去 `--network none`，换一个新输出目录并追加 `--model-endpoint http://host.docker.internal:11434/v1`。脚本也接受回环地址的本机 Ollama `/v1` 端点。
 
-浏览器复测沿用现有参数。先按[交付 README](../../../README.md#从源码开始)配置 Python、Node、Playwright、OCR 和本地模型。试验结束后，按任务查看动作回执、最后一张截图和应用事件，确认是否通过。
+浏览器复测沿用现有参数。试验结束后，按任务查看动作回执、最后一张截图和应用事件，确认是否通过。
 
 以下命令从 `PATH` 定位 Node.js。若刚安装 Node.js 或未将它加入 `PATH`，可以把 `$node` 直接设为 `node.exe` 的绝对路径。
 
